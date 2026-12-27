@@ -1,0 +1,27 @@
+# Serah terima BantuUsaha
+
+## Keputusan
+
+Studio independen, katalog digital, konsep C. Identitas BU monokrom, kaca tipis, hero produk, animasi awal 1,5 detik, navigasi adaptif. Bahasa Indonesia. Tidak ada testimoni, klien rekaan, klaim hasil, foto pemilik atau Instagram pribadi. Kafe fiktif diberi label simulasi. Domain pilihan bantusaha.my.id belum dibeli. Tujuan publik hanya WhatsApp 6285776095147.
+
+| Paket | Harga | Hari kalender | Putaran revisi |
+|---|---:|---:|---:|
+| Profil dengan admin lengkap | Rp500.000 | 4 sampai 5 | 2 |
+| Katalog, manajemen pesanan dan booking manual | Rp1.000.000 | 4 sampai 5 | 3 |
+| Website dan POS Profesional | Rp1.750.000 | 7 sampai 10 | 4 |
+| Website dan POS Lengkap hingga 2 cabang | Rp2.500.000 | 10 sampai 14 | 5 |
+
+Contoh personal setelah konsultasi, tanpa kewajiban. DP 50%, waktu mulai setelah materi dan DP lengkap. Pelunasan setelah pratinjau dan persetujuan akhir sebelum publikasi. Akses pengelolaan diserahkan, kode sumber terpisah. Garansi bug 30 hari. Ketentuan pembatalan dan revisi di app/info.jsx. Tulisan gratis, visual tambahan, fitur khusus dan layanan setelah garansi melalui konsultasi. Domain dan hosting dibeli sendiri atau sesuai tagihan penyedia.
+
+## Sudah dikerjakan
+
+- Beranda, 13 kategori, 3 demo terpandu, panduan memilih, perbandingan, konfigurator 6 langkah, tautan WhatsApp, FAQ, ketentuan, kalkulator biaya tahunan berdasarkan input penyedia.
+- Admin internal tanpa portal klien. Skema Supabase, statistik berdasarkan izin, pengelolaan harga, pesanan, revisi, pemasukan, daftar promo manual, PDF dan jalur Midtrans sandbox.
+- Pemeriksaan lokal dengan Chromium pada 320, 390 dan 1440 px. Baca README.md untuk instalasi, pengujian dan langkah Vercel.
+
+## Batas dan tindak lanjut
+
+1. Target GitHub publik adalah Iksantamfan/bantusaha. Verifikasi akses pembuatan repo dan status remote sebelum push. Jangan menimpa repo yang sudah ada. Simpan histori main.
+2. Supabase, Meta Pixel, tautan pembayaran dan notifikasi Midtrans belum diuji terhadap akun nyata. Buat lingkungan uji terpisah setelah disetujui. Verifikasi isolasi admin, PDF, sesi kedaluwarsa dan data keuangan. Sebelum publikasi tambahkan pembatasan permintaan publik, rekonsiliasi pembayaran ganda dan alur refund admin.
+3. Demo memperlihatkan alur utama, bukan implementasi penuh produk klien. Pratinjau desktop dapat digeser di dalam bingkai sempit. Bentuk kaca di belakang perangkat adalah ilustrasi statis, gerak dan kedalaman monogram dari CSS dan GSAP. Promo dikelola manual. Statistik kampanye lokal belum mengukur biaya Meta atau pesan terkirim. Angka tahunan ditentukan dari input, harga khusus di luar empat paket perlu penawaran.
+4. Cek materi, kapasitas pengerjaan dan kesepakatan sebelum publikasi. Tanpa persetujuan eksplisit, jangan deploy produksi, hubungi prospek, membeli domain, membayar layanan atau menjalankan iklan. Rencana tes Meta Rp20.000, Jakarta 23 hingga 45 tahun, web order lalu WhatsApp. Tidak ada jaminan pelanggan.
