@@ -1,4 +1,4 @@
-import { admin, database, fail, prices, payment } from "./db";
+import { admin, quota, database, fail, prices, payment } from "./db";
 import { plans } from "../data";
 export async function GET(req: Request) {
   const db = database();
@@ -17,6 +17,7 @@ export async function GET(req: Request) {
   if (results.some((r) => r.error)) return fail(503);
   return Response.json(
     {
+      gatewayEnabled: !!process.env.MIDTRANS_SERVER_KEY,
       orders: results[0].data,
       metrics: results[1].data,
       settings: results[2].data,
@@ -34,6 +35,10 @@ export async function POST(req: Request) {
   try {
     const b = JSON.parse(raw),
       a = b.action;
+    if (a === "order" || a === "metric") {
+      const blocked = await quota(req, db, a);
+      if (blocked) return blocked;
+    }
     if (
       a === "metric" &&
       [
@@ -45,21 +50,21 @@ export async function POST(req: Request) {
         "ViewContent",
       ].includes(b.event)
     ) {
-      const { error } = await db
-        .from("bu_metrics")
-        .insert({
-          event: b.event,
-          item: String(b.item).slice(0, 64),
-          source: String(b.source).slice(0, 60),
-        });
+      const { error } = await db.from("bu_metrics").insert({
+        event: b.event,
+        item: String(b.item).slice(0, 64),
+        source: String(b.source).slice(0, 60),
+      });
       return error ? fail() : Response.json({ ok: true });
     }
     if (a === "order") {
       const list = await prices(db);
       if (
         !Number.isInteger(b.plan) ||
-        list[b.plan]?.[1] !== b.price ||
+        !list[b.plan] ||
+        list[b.plan][1] !== b.price ||
         typeof b.summary !== "string" ||
+        !b.summary.trim() ||
         b.summary.length > 1500
       )
         return fail();
@@ -100,6 +105,34 @@ export async function POST(req: Request) {
         .upsert({ id: b.id, value: b.value });
       return error ? fail() : Response.json({ ok: true });
     }
+    if (
+      a === "add" &&
+      (!Number.isInteger(b.price) ||
+        b.price < 500000 ||
+        typeof b.summary !== "string" ||
+        !b.summary.trim() ||
+        b.summary.length > 1500)
+    )
+      return fail();
+    if (
+      a === "update" &&
+      (!Number.isInteger(b.revisions) ||
+        b.revisions < 0 ||
+        typeof b.notes !== "string" ||
+        ![
+          "Permintaan",
+          "Konsultasi",
+          "Contoh",
+          "Kesepakatan",
+          "Pengerjaan",
+          "Pratinjau",
+          "Revisi",
+          "Disetujui",
+          "Serah terima",
+          "Batal",
+        ].includes(b.status))
+    )
+      return fail();
     const patch = { status: b.status, notes: b.notes, revisions: b.revisions };
     const table = db.from("bu_orders");
     const query =

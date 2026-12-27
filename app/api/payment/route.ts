@@ -21,7 +21,7 @@ export async function POST(req: Request) {
       .select("*")
       .eq("id", b.id)
       .single();
-    if (!r || r.price <= r.paid) return fail();
+    if (!r || r.status === "Batal" || r.price <= r.paid) return fail();
     const amount = r.paid === 0 ? Math.ceil(r.price / 2) : r.price - r.paid;
     const order_id =
       r.id.replaceAll("-", "") + "_" + r.paid + "_" + Date.now().toString(36);
