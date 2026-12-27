@@ -22,6 +22,12 @@ Contoh personal setelah konsultasi, tanpa kewajiban. DP 50%, waktu mulai setelah
 ## Batas dan tindak lanjut
 
 1. Target GitHub publik adalah Iksantamfan/bantusaha. Verifikasi akses pembuatan repo dan status remote sebelum push. Jangan menimpa repo yang sudah ada. Simpan histori main.
-2. Supabase, Meta Pixel, tautan pembayaran dan notifikasi Midtrans belum diuji terhadap akun nyata. Buat lingkungan uji terpisah setelah disetujui. Verifikasi isolasi admin, PDF, sesi kedaluwarsa dan data keuangan. Sebelum publikasi tambahkan pembatasan permintaan publik, rekonsiliasi pembayaran ganda dan alur refund admin.
+2. Supabase, Meta Pixel, tautan pembayaran dan notifikasi Midtrans belum diuji terhadap akun nyata. Buat lingkungan uji terpisah setelah disetujui. Verifikasi isolasi admin, PDF, sesi kedaluwarsa dan data keuangan. Sebelum publikasi periksa batas permintaan publik, rekonsiliasi pembayaran ganda dan alur refund admin.
 3. Demo memperlihatkan alur utama, bukan implementasi penuh produk klien. Pratinjau desktop dapat digeser di dalam bingkai sempit. Bentuk kaca di belakang perangkat adalah ilustrasi statis, gerak dan kedalaman monogram dari CSS dan GSAP. Promo dikelola manual. Statistik kampanye lokal belum mengukur biaya Meta atau pesan terkirim. Angka tahunan ditentukan dari input, harga khusus di luar empat paket perlu penawaran.
 4. Cek materi, kapasitas pengerjaan dan kesepakatan sebelum publikasi. Tanpa persetujuan eksplisit, jangan deploy produksi, hubungi prospek, membeli domain, membayar layanan atau menjalankan iklan. Rencana tes Meta Rp20.000, Jakarta 23 hingga 45 tahun, web order lalu WhatsApp. Tidak ada jaminan pelanggan.
+
+## Tahap lanjutan, 28 Desember 2026
+
+Versi awal sudah ada di main GitHub publik. Iksan meminta organisasi BantuUsaha terpisah dan hanya bila gratis. Jangan gunakan organisasi Kelas X atau mengubah dua proyek lamanya. Periksa kuota sebelum membuat proyek.
+
+Skema memiliki fungsi pembayaran atomik dan kuota publik. Login, penyaringan, DP, tagihan dan kuitansi lulus simulasi lokal. Uji jaringan Supabase dan Midtrans tetap terpisah. Fitur pembayaran ganda di sini mencegah pembukuan dua kali untuk tahap yang sama. Bila dua transfer benar-benar masuk, rekonsiliasi dan pengembalian dana masih manual.

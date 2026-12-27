@@ -25,3 +25,11 @@ Setelah ada izin deploy, impor repo ke Vercel dengan preset Next.js. Masukkan va
 ## Status
 
 Build lokal dan pemeriksaan layar tersedia. Belum ada deployment, penagihan, pembelian domain atau kampanye. Lihat HANDOFF.md untuk batas versi ini.
+
+## Pengujian admin dan migrasi
+
+Jalankan schema.sql utuh di proyek khusus BantuUsaha sebelum mengaktifkan penyimpanan. Fungsi bu_pay mengunci pesanan untuk mencegah konfirmasi ganda, memeriksa nominal, dan mengabaikan pengulangan referensi yang sama. Fungsi bu_consume membatasi permintaan tersimpan menjadi 8 dan aktivitas statistik menjadi 150 per 10 menit per alamat jaringan di Vercel. Alamat diubah menjadi kode HMAC sebelum disimpan. Di lokal semua permintaan berbagi satu kuota uji. Periksa konfigurasi alamat jaringan bila pindah penyedia.
+
+- Jalankan `npm run test:db` untuk menguji skema dua kali, izin peran, batas harga, masa berlaku kuota dan perubahan saldo di PostgreSQL lokal sementara (PGlite).
+- Untuk uji admin tanpa akun Supabase, gunakan terminal terpisah dengan NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 dan NEXT_PUBLIC_SUPABASE_ANON_KEY=local-only, tanpa kunci server. Jalankan build dan start di 127.0.0.1 port 3000. Jalankan `node tests/admin.mjs`. Playwright menyimulasikan respons login dan API serta membaca kedua PDF yang diunduh.
+- Uji di atas tidak mengirim pembayaran atau menyentuh database daring. Gunakan satu proses build pada satu waktu.
