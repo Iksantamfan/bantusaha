@@ -56,3 +56,11 @@ Iksan memberi izin eksplisit memproses repo ini: install, build, uji, dan satu p
 Titik serah terima berikutnya untuk Astra setelah usage reset: bantu Iksan membuka Preview dari iPhone, selesaikan aktivasi admin, verifikasi login admin dan penyimpanan permintaan ke database BantuUsaha, lalu laporkan sebelum meminta izin tahap berikutnya. Jangan deploy produksi, pasang domain, jalankan iklan, atau aktifkan Midtrans tanpa persetujuan eksplisit baru dari Iksan.
 
 Nomor WhatsApp resmi BantuUsaha sekarang 0882-1074-1644, format internasional 6288210741644, diputuskan Iksan 28 Desember 2026. Nomor pitch lama tidak dipakai lagi di web ini, jangan dikembalikan.
+
+## Status 28 Desember 2026, Mulyono lanjutkan
+
+Iksan bilang lanjut aja, menggantikan rencana serah terima ke Astra. Preview baru dari commit f90bd98 READY target Preview, bukan produksi: https://bantusaha-mztygkdfk-iksan-s-projects.vercel.app. Deployment dpl_BcrjvS9UfnR8f5QhvNwCqhrgKm41. Preview dilindungi login Vercel, dari luar redirect SSO. Nomor WhatsApp baru 0882-1074-1644 terverifikasi di kode, build lokal, dan HTML lokal, nomor lama nol sisa.
+
+Verifikasi tanpa kredensial Iksan: build Next.js lulus, uji database lokal lulus, uji isolasi peran Preview lulus, landing lokal 200, API publik lokal mengembalikan empat paket sampai Rp2.500.000. Order live tidak dimasukkan supaya tidak meninggalkan data uji di database BantuUsaha, penyimpanan order nyata dan sesi admin nyata masih menunggu aktivasi admin Iksan. Midtrans nonaktif, tidak ada deploy produksi, domain, iklan, atau biaya.
+
+Langkah Iksan di iPhone: buka Preview baru dalam keadaan login Vercel, buka /admin?aktivasi=1, masukkan kode Invite hanya di situs itu, buat kata sandi sendiri, login admin, lalu kabari Mulyono. Jangan kirim kode atau kata sandi ke chat.
