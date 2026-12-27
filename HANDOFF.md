@@ -41,3 +41,16 @@ Tahap berikutnya adalah menyiapkan pengguna admin khusus dan menghubungkan varia
 ## Mode uji admin
 
 Izin hanya untuk Vercel Preview dan satu undangan admin. Gunakan konfigurasi Preview di README.md. Pastikan akun yang diundang mengatur kata sandi sendiri dan login berhasil. Jangan mengaktifkan Midtrans atau deployment produksi dari tahap ini.
+
+## Status 28 Desember 2026, serah terima ke Astra
+
+Harga yang berlaku adalah angka repo di tabel atas, paket tertinggi Rp2.500.000. Angka Rp1.300.000 dari ringkasan thread tidak dipakai, diputuskan Iksan 28 Desember 2026.
+
+Iksan memberi izin eksplisit memproses repo ini: install, build, uji, dan satu percobaan Vercel Preview saja tanpa domain produksi, tanpa iklan, tanpa biaya. Hasilnya:
+
+- Install bersih, build Next.js, uji database, dan uji isolasi peran Preview lulus lokal. Landing lokal menampilkan paket tertinggi Rp2.500.000 dan halaman admin menjawab normal.
+- Percobaan Vercel yang sempat mengarah produksi sudah dibatalkan. Deployment Preview berikutnya berhasil READY dengan target bukan produksi: https://bantusaha-mrqs749qy-iksan-s-projects.vercel.app
+- Preview itu dilindungi login Vercel, jadi dari luar menjawab redirect ke SSO Vercel. Iksan membuka link itu dari iPhone dalam keadaan login Vercel, lalu memeriksa landing dan demo POS. Aktivasi admin lewat /admin?aktivasi=1 dengan kode dari templat Invite, kode hanya dimasukkan di situs aplikasi.
+- Belum terbukti: aktivasi admin dari iPhone, sesi admin nyata, koneksi aplikasi ke database aktif untuk pemakaian nyata, dan transaksi gateway. Midtrans tetap nonaktif. Belum ada deploy produksi, domain, iklan, atau biaya.
+
+Titik serah terima berikutnya untuk Astra setelah usage reset: bantu Iksan membuka Preview dari iPhone, selesaikan aktivasi admin, verifikasi login admin dan penyimpanan permintaan ke database BantuUsaha, lalu laporkan sebelum meminta izin tahap berikutnya. Jangan deploy produksi, pasang domain, jalankan iklan, atau aktifkan Midtrans tanpa persetujuan eksplisit baru dari Iksan.
