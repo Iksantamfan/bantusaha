@@ -2,7 +2,7 @@ import { admin, database, fail, payment } from "../db";
 export async function POST(req: Request) {
   const key = process.env.MIDTRANS_SERVER_KEY,
     db = database();
-  if (!key || !db) return fail(503);
+  if (process.env.BU_SERVER_TOKEN || !key || !db) return fail(503);
   const host =
     process.env.MIDTRANS_LIVE === "true"
       ? "midtrans.com"

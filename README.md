@@ -33,3 +33,9 @@ Jalankan schema.sql utuh di proyek khusus BantuUsaha sebelum mengaktifkan penyim
 - Jalankan `npm run test:db` untuk menguji skema dua kali, izin peran, batas harga, masa berlaku kuota dan perubahan saldo di PostgreSQL lokal sementara (PGlite).
 - Untuk uji admin tanpa akun Supabase, gunakan terminal terpisah dengan NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 dan NEXT_PUBLIC_SUPABASE_ANON_KEY=local-only, tanpa kunci server. Jalankan build dan start di 127.0.0.1 port 3000. Jalankan `node tests/admin.mjs`. Playwright menyimulasikan respons login dan API serta membaca kedua PDF yang diunduh.
 - Uji di atas tidak mengirim pembayaran atau menyentuh database daring. Gunakan satu proses build pada satu waktu.
+
+## Preview dengan izin terbatas
+
+Untuk BantuUsaha Preview, jalankan schema.sql lalu preview.sql. Gunakan NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY berisi publishable key, dan BU_SERVER_TOKEN acak sepanjang 32 byte dalam bentuk heksadesimal khusus server. Simpan SHA-256 teks token dalam bentuk heksadesimal di bu_private.access pada slot 1. Isi admin_id dari UUID akun yang diundang. Jangan menyimpan nilai asli dalam SQL, riwayat Git, atau log. Peran admin hanya aktif untuk akun terverifikasi yang cocok. Mode ini mengabaikan ADMIN_USER_ID dan tidak memerlukan service_role. Midtrans nonaktif di mode ini.
+
+Jalankan `node tests/preview.mjs` untuk pengujian isolasi peran di database sementara. Untuk aktivasi melalui kode gunakan templat Invite yang menyertakan {{ .Token }} dan tautan ke /admin?aktivasi=1. Masukkan kode hanya di situs aplikasi.

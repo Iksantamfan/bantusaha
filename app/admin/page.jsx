@@ -50,6 +50,9 @@ async function documentPdf(r, receipt) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 export default function Dashboard() {
+  const [activate, activateMode] = useState(false),
+    [setup, setupMode] = useState(false),
+    [busy, wait] = useState(false);
   const [result, R] = useState(null),
     [search, setSearch] = useState(""),
     [filter, setFilter] = useState("Semua"),
@@ -103,7 +106,13 @@ export default function Dashboard() {
   }
   useEffect(() => {
     if (!client) return;
-    run();
+    const invited =
+      location.hash.includes("type=invite") ||
+      location.hash.includes("type=recovery");
+    if (invited) setupMode(true);
+    else if (new URLSearchParams(location.search).has("aktivasi"))
+      activateMode(true);
+    else run();
     const { data } = client.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         R(null);
@@ -118,6 +127,108 @@ export default function Dashboard() {
         <h2>Admin BantuUsaha</h2>Supabase belum dikonfigurasi. Akses data
         dinonaktifkan.
       </main>
+    );
+  if (setup)
+    return (
+      <form
+        className="wrap stack admin"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const input = new FormData(e.currentTarget);
+          const password = String(input.get("pass"));
+          if (password !== input.get("repeat")) {
+            M("Kedua kata sandi belum sama.");
+            return;
+          }
+          wait(true);
+          try {
+            const { error } = await client.auth.updateUser({ password });
+            if (error) {
+              M(
+                "Kata sandi belum tersimpan. Periksa sesi aktivasi dan coba kembali.",
+              );
+              return;
+            }
+            setupMode(false);
+            activateMode(false);
+            history.replaceState(null, "", "/admin");
+            await run();
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        <h2>Buat kata sandi</h2>
+        <label>
+          Kata sandi baru, minimal 12 karakter
+          <input
+            required
+            minLength={12}
+            name="pass"
+            type="password"
+            autoComplete="new-password"
+          />
+        </label>
+        <label>
+          Ulangi kata sandi
+          <input
+            required
+            minLength={12}
+            name="repeat"
+            type="password"
+            autoComplete="new-password"
+          />
+        </label>
+        <button disabled={busy}>Simpan dan masuk</button>
+        <div role="status">{msg}</div>
+      </form>
+    );
+  if (activate)
+    return (
+      <form
+        className="wrap stack admin"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const input = new FormData(e.currentTarget);
+          wait(true);
+          try {
+            const { error } = await client.auth.verifyOtp({
+              type: "invite",
+              email: String(input.get("email")).trim(),
+              token: String(input.get("otp")).trim(),
+            });
+            if (error) {
+              M(
+                "Periksa email dan kode. Kode yang kedaluwarsa tidak bisa dipakai.",
+              );
+              return;
+            }
+            M("");
+            setupMode(true);
+          } finally {
+            wait(false);
+          }
+        }}
+      >
+        <h2>Aktivasi admin</h2>
+        <p>Masukkan kode dari undangan BantuUsaha.</p>
+        <label>
+          Email
+          <input name="email" type="email" autoComplete="email" required />
+        </label>
+        <label>
+          Kode aktivasi
+          <input
+            name="otp"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            required
+          />
+        </label>
+        <button disabled={busy}>Verifikasi kode</button>
+        <a href="/admin">Kembali ke halaman masuk</a>
+        <div role="status">{msg}</div>
+      </form>
     );
   if (!result)
     return (
@@ -141,6 +252,7 @@ export default function Dashboard() {
           placeholder="Kata sandi"
         />
         <button>Masuk</button>
+        <a href="/admin?aktivasi=1">Aktifkan akun dari undangan</a>
         {msg}
       </form>
     );

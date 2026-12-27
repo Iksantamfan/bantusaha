@@ -1,9 +1,10 @@
 import { admin, quota, database, fail, prices, payment } from "./db";
 import { plans } from "../data";
 export async function GET(req: Request) {
-  const db = database();
+  let db = database();
   if (new URL(req.url).searchParams.has("public"))
     return Response.json({ plans: db ? await prices(db) : plans });
+  db = database(req);
   if (!db || !(await admin(req, db))) return fail(403);
   const results = await Promise.all(
     ["bu_orders", "bu_metrics", "bu_settings"].map((k, i) =>
@@ -17,7 +18,8 @@ export async function GET(req: Request) {
   if (results.some((r) => r.error)) return fail(503);
   return Response.json(
     {
-      gatewayEnabled: !!process.env.MIDTRANS_SERVER_KEY,
+      gatewayEnabled:
+        !!process.env.MIDTRANS_SERVER_KEY && !process.env.BU_SERVER_TOKEN,
       orders: results[0].data,
       metrics: results[1].data,
       settings: results[2].data,
@@ -26,7 +28,7 @@ export async function GET(req: Request) {
   );
 }
 export async function POST(req: Request) {
-  const db = database();
+  let db = database();
   if (!db) return fail(503);
   if (!req.headers.get("content-type")?.startsWith("application/json"))
     return fail();
@@ -68,14 +70,18 @@ export async function POST(req: Request) {
         b.summary.length > 1500
       )
         return fail();
-      const { data, error } = await db
+      const id = crypto.randomUUID();
+      const { error } = await db
         .from("bu_orders")
-        .insert({ summary: list[b.plan][0] + "\n" + b.summary, price: b.price })
-        .select("id")
-        .single();
-      return error ? fail() : Response.json(data);
+        .insert({
+          id,
+          summary: list[b.plan][0] + "\n" + b.summary,
+          price: b.price,
+        });
+      return error ? fail(503) : Response.json({ id });
     }
-    if (!(await admin(req, db))) return fail(403);
+    db = database(req);
+    if (!db || !(await admin(req, db))) return fail(403);
     if (a === "paid")
       return payment(
         db,

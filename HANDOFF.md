@@ -37,3 +37,7 @@ Skema memiliki fungsi pembayaran atomik dan kuota publik. Login, penyaringan, DP
 Organisasi BantuUsaha dan proyek dengan nama yang sama sudah dibuat pada paket Free di Asia Pasifik. Gunakan proyek tersebut untuk koneksi aplikasi. Skema dari schema.sql sudah diterapkan melalui SQL Editor. Keempat tabel memiliki RLS aktif. Uji transaksi sementara dengan peran service_role berhasil memeriksa DP, referensi ganda, pelunasan dan pembatasan permintaan. Rollback menyisakan nol pesanan dan nol catatan kuota. Peran anon tidak dapat membaca bu_orders dan authenticated tidak dapat mengeksekusi bu_pay secara langsung.
 
 Tahap berikutnya adalah menyiapkan pengguna admin khusus dan menghubungkan variabel lingkungan secara privat. Jangan menaruh kredensial dalam repo. Koneksi aplikasi ke database aktif, sesi admin nyata, dan transaksi gateway belum diuji. Belum ada izin deploy produksi.
+
+## Mode uji admin
+
+Izin hanya untuk Vercel Preview dan satu undangan admin. Gunakan konfigurasi Preview di README.md. Pastikan akun yang diundang mengatur kata sandi sendiri dan login berhasil. Jangan mengaktifkan Midtrans atau deployment produksi dari tahap ini.

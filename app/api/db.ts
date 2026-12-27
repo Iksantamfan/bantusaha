@@ -1,6 +1,26 @@
 import { createClient } from "@supabase/supabase-js";
 import { plans } from "../data";
-export function database() {
+export function database(req?: Request) {
+  const token = process.env.BU_SERVER_TOKEN;
+  const publicKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const bearer = req?.headers
+    .get("authorization")
+    ?.match(/^Bearer (\S+)$/i)?.[1];
+  if (token && publicKey && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+    return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, publicKey, {
+      global: {
+        headers: {
+          "x-bu-server": token,
+          ...(bearer ? { Authorization: "Bearer " + bearer } : {}),
+        },
+      },
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+    });
+  }
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
     secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
   return url && secret
@@ -12,7 +32,12 @@ export function database() {
 export type DB = NonNullable<ReturnType<typeof database>>;
 export async function admin(req: Request, db: DB) {
   const t = req.headers.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
-  if (!t || !process.env.ADMIN_USER_ID) return false;
+  if (!t) return false;
+  if (process.env.BU_SERVER_TOKEN) {
+    const { data, error } = await db.rpc("bu_admin");
+    return !error && data === true;
+  }
+  if (!process.env.ADMIN_USER_ID) return false;
   const { data } = await db.auth.getUser(t);
   return data.user?.id === process.env.ADMIN_USER_ID;
 }
@@ -36,12 +61,15 @@ export async function payment(
 ) {
   if (!Number.isInteger(amount) || amount <= 0 || !Number.isInteger(expected))
     return fail();
-  const { data, error } = await db.rpc("bu_pay", {
-    p_id: id,
-    p_expected: expected,
-    p_amount: amount,
-    p_ref: ref,
-  });
+  const { data, error } = await db.rpc(
+    process.env.BU_SERVER_TOKEN ? "bu_admin_pay" : "bu_pay",
+    {
+      p_id: id,
+      p_expected: expected,
+      p_amount: amount,
+      p_ref: ref,
+    },
+  );
   if (error) return fail(503);
   if (data === "conflict") return fail(409);
   return ["recorded", "duplicate"].includes(data)
@@ -55,13 +83,19 @@ export async function quota(req: Request, db: DB, action: string) {
     : "local";
   if (!ip) return fail(503);
   const { createHmac } = await import("node:crypto");
-  const bucket = createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY!)
+  const bucket = createHmac(
+    "sha256",
+    (process.env.BU_SERVER_TOKEN || process.env.SUPABASE_SERVICE_ROLE_KEY)!,
+  )
     .update(action + ":" + ip)
     .digest("hex");
-  const { data, error } = await db.rpc("bu_consume", {
-    p_bucket: bucket,
-    p_limit: action === "order" ? 8 : 150,
-  });
+  const { data, error } = await db.rpc(
+    process.env.BU_SERVER_TOKEN ? "bu_server_consume" : "bu_consume",
+    {
+      p_bucket: bucket,
+      p_limit: action === "order" ? 8 : 150,
+    },
+  );
   if (error) return fail(503);
   return data ? null : fail(429);
 }
