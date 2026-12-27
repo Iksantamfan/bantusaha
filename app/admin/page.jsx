@@ -1,0 +1,372 @@
+"use client";
+import { createClient } from "@supabase/supabase-js";
+import { useState, useEffect } from "react";
+import { money, plans } from "../data";
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
+  key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const client = url && key ? createClient(url, key) : null;
+async function documentPdf(r, receipt) {
+  const { PDFDocument, StandardFonts } = await import("pdf-lib");
+  const doc = await PDFDocument.create(),
+    font = await doc.embedFont(StandardFonts.Helvetica);
+  const title = receipt ? "Kuitansi" : "Tagihan";
+  const amount = r.paid ? r.price - r.paid : Math.ceil(r.price / 2);
+  const lines = [
+    "BantuUsaha",
+    title,
+    r.id,
+    new Date().toLocaleDateString("id-ID"),
+    ...r.summary.split("\n").flatMap((x) => x.match(/.{1,72}/g) || []),
+    "Total proyek " + money(r.price),
+    "Diterima " + money(r.paid),
+    "Sisa " + money(r.price - r.paid),
+    ...r.history.map((h) => h.date.slice(0, 10) + "  " + money(h.amount)),
+    receipt
+      ? "Bukti penerimaan pembayaran"
+      : (r.paid ? "Pelunasan " : "DP 50% ") + money(amount),
+    "WhatsApp 0857-7609-5147",
+  ];
+  let page,
+    y = 0;
+  for (const [i, l] of lines.entries()) {
+    if (y < 60) {
+      page = doc.addPage();
+      y = 775;
+    }
+    page.drawText(l.replace(/[^ -~]/g, " "), {
+      font,
+      size: i < 2 ? 25 : 11,
+      x: 44,
+      y,
+    });
+    y -= i < 2 ? 42 : 21;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([await doc.save()], { type: "application/pdf" }),
+  );
+  a.download = title + "-" + r.id + ".pdf";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+export default function Dashboard() {
+  const [result, R] = useState(null),
+    [msg, M] = useState(""),
+    [pricing, P] = useState(plans),
+    [promo, C] = useState(""),
+    [link, L] = useState(null);
+  async function run(body, path = "/api") {
+    M("");
+    try {
+      const { data } = await client.auth.getSession();
+      if (!data.session) {
+        R(null);
+        return;
+      }
+      const res = await fetch(path, {
+        method: body ? "POST" : "GET",
+        headers: {
+          authorization: "Bearer " + data.session.access_token,
+          "Content-Type": "application/json",
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      if (!res.ok) throw Error();
+      const x = await res.json();
+      if (x.url) {
+        L({ id: body.id, url: x.url });
+        return;
+      }
+      if (body) {
+        L(null);
+        await run();
+        return;
+      }
+      R(x);
+      P(x.settings.find((s) => s.id === "plans")?.value || plans);
+      C(x.settings.find((s) => s.id === "promos")?.value || "");
+    } catch {
+      M(
+        "Akses ditolak atau konfigurasi belum lengkap. Periksa sesi, data dan koneksi.",
+      );
+    }
+  }
+  useEffect(() => {
+    if (client) run();
+  }, []);
+  if (!client)
+    return (
+      <main className="wrap">
+        <h2>Admin BantuUsaha</h2>Supabase belum dikonfigurasi. Akses data
+        dinonaktifkan.
+      </main>
+    );
+  if (!result)
+    return (
+      <form
+        className="wrap stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const { error } = await client.auth.signInWithPassword(
+            Object.fromEntries(new FormData(e.target)),
+          );
+          if (error) M("Gagal masuk.");
+          else run();
+        }}
+      >
+        <h2>Masuk sebagai admin</h2>
+        <input required type="email" placeholder="Email" name="email" />
+        <input
+          required
+          type="password"
+          name="password"
+          placeholder="Kata sandi"
+        />
+        <button>Masuk</button>
+        {msg}
+      </form>
+    );
+  const { orders, metrics } = result;
+  const group = (event, field) =>
+    Object.entries(
+      metrics
+        .filter((m) => !event || event === m.event)
+        .reduce((a, m) => {
+          let key = m[field] || "Tanpa kampanye";
+          a[key] = (a[key] || 0) + 1;
+          return a;
+        }, Object.create(null)),
+    )
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, n]) => (
+        <p key={k}>
+          {k} · {n}
+        </p>
+      ));
+  return (
+    <main className="wrap">
+      <div className="row">
+        <h2>Ruang admin</h2>
+        <button onClick={() => run()}>Muat ulang</button>
+        <button
+          onClick={async () => {
+            await client.auth.signOut();
+            location.reload();
+          }}
+        >
+          Keluar
+        </button>
+      </div>
+      {msg && (
+        <div role="alert" className="bill" style={{ color: "white" }}>
+          {msg}
+        </div>
+      )}
+      <div className="cols">
+        <div className="panel">
+          Dana diterima <h3>{money(orders.reduce((s, r) => s + r.paid, 0))}</h3>
+          {orders.length} permintaan
+        </div>
+        <div className="panel">
+          Aktivitas dengan izin pengunjung{group("", "event")}
+        </div>
+      </div>
+      <small>Maksimal 1.000 data terbaru per tabel</small>
+      <details>
+        <summary>Paket dilihat, demo dan kunjungan dari kampanye</summary>
+        {group("ViewContent", "item")}
+        <h3>Demo</h3>
+        {group("Demo", "item")}
+        <h3>Kunjungan per kampanye</h3>
+        {group("PageView", "source")}
+      </details>
+      <details>
+        <summary>Atur paket dan harga</summary>
+        {pricing.map((p, i) => (
+          <div className="stack panel" key={i}>
+            {p.map((v, j) => (
+              <label key={j}>
+                {
+                  [
+                    "Nama",
+                    "Harga",
+                    "Hari",
+                    "Ringkasan",
+                    "Fitur, pisahkan dengan |",
+                  ][j]
+                }{" "}
+                <textarea
+                  value={v}
+                  onChange={(e) =>
+                    P(
+                      pricing.map((r, k) =>
+                        i !== k
+                          ? r
+                          : r.map((w, l) =>
+                              l !== j
+                                ? w
+                                : j === 1
+                                  ? Number(e.target.value)
+                                  : e.target.value,
+                            ),
+                      ),
+                    )
+                  }
+                />
+              </label>
+            ))}
+          </div>
+        ))}
+        <button
+          onClick={() =>
+            run({ action: "settings", id: "plans", value: pricing })
+          }
+        >
+          Simpan paket
+        </button>
+      </details>
+      <details>
+        <summary>Kode promo untuk konsultasi manual</summary>
+        <textarea
+          placeholder="Kode dan syarat per baris"
+          value={promo}
+          onChange={(e) => C(e.target.value)}
+        />
+        <button
+          onClick={() =>
+            run({ action: "settings", id: "promos", value: promo })
+          }
+        >
+          Simpan daftar
+        </button>
+      </details>
+      <form
+        className="panel stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          run({
+            action: "add",
+            summary: e.target.summary.value,
+            price: +e.target.price.value,
+          });
+        }}
+      >
+        <h3>Catat calon klien atau pesanan</h3>
+        <textarea
+          required
+          placeholder="Referensi dan kebutuhan"
+          name="summary"
+        />
+        <input
+          required
+          type="number"
+          name="price"
+          placeholder="Harga"
+          min="500000"
+        />
+        <button>Tambah</button>
+      </form>
+      {orders.map((r) => (
+        <details key={r.id}>
+          <summary>
+            {r.summary.split("\n")[0]} · {r.status} · {money(r.paid)}
+          </summary>
+          <div className="note">
+            {r.id} · {r.created_at.slice(0, 10)}
+            <br />
+            {r.summary}
+          </div>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              run({
+                action: "update",
+                id: r.id,
+                status: e.target.status.value,
+                notes: e.target.notes.value,
+                revisions: +e.target.revisions.value,
+              });
+            }}
+          >
+            <select name="status" defaultValue={r.status}>
+              {[
+                "Permintaan",
+                "Konsultasi",
+                "Contoh",
+                "Kesepakatan",
+                "Pengerjaan",
+                "Pratinjau",
+                "Revisi",
+                "Disetujui",
+                "Serah terima",
+                "Batal",
+              ].map((t) => (
+                <option key={t}>{t}</option>
+              ))}
+            </select>
+            <textarea
+              name="notes"
+              defaultValue={r.notes}
+              placeholder="Progres dan permintaan revisi"
+            />
+            <label>
+              Putaran revisi{" "}
+              <input
+                type="number"
+                name="revisions"
+                min="0"
+                defaultValue={r.revisions}
+              />
+            </label>
+            <button>Simpan progres</button>
+          </form>
+          <p>
+            Harga {money(r.price)} · Sisa {money(r.price - r.paid)}
+          </p>
+          {r.history.map((h) => (
+            <p key={h.ref}>
+              {h.date} · {money(h.amount)}
+            </p>
+          ))}
+          <div className="row">
+            {r.paid < r.price && (
+              <>
+                <button onClick={() => documentPdf(r, false)}>
+                  Tagihan PDF
+                </button>
+                <button
+                  onClick={() => {
+                    const amount = r.paid
+                      ? r.price - r.paid
+                      : Math.ceil(r.price / 2);
+                    if (
+                      confirm(
+                        "Sudah menerima " + money(amount) + " secara manual?",
+                      )
+                    )
+                      run({
+                        action: "paid",
+                        id: r.id,
+                        expected: r.paid,
+                        amount,
+                      });
+                  }}
+                >
+                  Konfirmasi {r.paid ? "pelunasan" : "DP"}
+                </button>
+                <button onClick={() => run({ id: r.id }, "/api/payment")}>
+                  Buat tautan Midtrans
+                </button>
+                {link?.id === r.id && <input readOnly value={link.url} />}
+              </>
+            )}
+            {r.paid > 0 && (
+              <button onClick={() => documentPdf(r, true)}>Kuitansi PDF</button>
+            )}
+          </div>
+        </details>
+      ))}
+    </main>
+  );
+}
