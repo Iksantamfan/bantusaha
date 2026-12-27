@@ -1,4 +1,4 @@
-export const phone = "6285776095147";
+export const phone = "6288210741644";
 export const money = (n) => "Rp" + Number(n).toLocaleString("id-ID");
 export const wa = (t) =>
   "https://wa.me/" + phone + "?text=" + encodeURIComponent("Halo, " + t);

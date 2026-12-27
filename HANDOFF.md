@@ -2,7 +2,7 @@
 
 ## Keputusan
 
-Studio independen, katalog digital, konsep C. Identitas BU monokrom, kaca tipis, hero produk, animasi awal 1,5 detik, navigasi adaptif. Bahasa Indonesia. Tidak ada testimoni, klien rekaan, klaim hasil, foto pemilik atau Instagram pribadi. Kafe fiktif diberi label simulasi. Domain pilihan bantusaha.my.id belum dibeli. Tujuan publik hanya WhatsApp 6285776095147.
+Studio independen, katalog digital, konsep C. Identitas BU monokrom, kaca tipis, hero produk, animasi awal 1,5 detik, navigasi adaptif. Bahasa Indonesia. Tidak ada testimoni, klien rekaan, klaim hasil, foto pemilik atau Instagram pribadi. Kafe fiktif diberi label simulasi. Domain pilihan bantusaha.my.id belum dibeli. Tujuan publik hanya WhatsApp 6288210741644.
 
 | Paket | Harga | Hari kalender | Putaran revisi |
 |---|---:|---:|---:|
@@ -54,3 +54,5 @@ Iksan memberi izin eksplisit memproses repo ini: install, build, uji, dan satu p
 - Belum terbukti: aktivasi admin dari iPhone, sesi admin nyata, koneksi aplikasi ke database aktif untuk pemakaian nyata, dan transaksi gateway. Midtrans tetap nonaktif. Belum ada deploy produksi, domain, iklan, atau biaya.
 
 Titik serah terima berikutnya untuk Astra setelah usage reset: bantu Iksan membuka Preview dari iPhone, selesaikan aktivasi admin, verifikasi login admin dan penyimpanan permintaan ke database BantuUsaha, lalu laporkan sebelum meminta izin tahap berikutnya. Jangan deploy produksi, pasang domain, jalankan iklan, atau aktifkan Midtrans tanpa persetujuan eksplisit baru dari Iksan.
+
+Nomor WhatsApp resmi BantuUsaha sekarang 0882-1074-1644, format internasional 6288210741644, diputuskan Iksan 28 Desember 2026. Nomor pitch lama tidak dipakai lagi di web ini, jangan dikembalikan.

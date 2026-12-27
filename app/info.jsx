@@ -44,7 +44,7 @@ const faq = [
   ],
   [
     "Tentang BantuUsaha",
-    "BantuUsaha adalah studio digital independen di Jakarta. Kopi Sela adalah contoh rancangan yang bisa Anda coba. Hubungi kami di 0857-7609-5147.",
+    "BantuUsaha adalah studio digital independen di Jakarta. Kopi Sela adalah contoh rancangan yang bisa Anda coba. Hubungi kami di 0882-1074-1644.",
   ],
   [
     "Contoh kesepakatan pengerjaan",

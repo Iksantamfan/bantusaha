@@ -24,7 +24,7 @@ async function documentPdf(r, receipt) {
     receipt
       ? "Bukti penerimaan pembayaran"
       : (r.paid ? "Pelunasan " : "DP 50% ") + money(amount),
-    "WhatsApp 0857-7609-5147",
+    "WhatsApp 0882-1074-1644",
   ];
   let page,
     y = 0;

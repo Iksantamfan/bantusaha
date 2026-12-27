@@ -51,7 +51,7 @@ for (const width of [390, 1440, 320]) {
   await noOverflow();
   assert(
     (await p.locator("#atur a.btn").getAttribute("href")).startsWith(
-      "https://wa.me/6285776095147?text=",
+      "https://wa.me/6288210741644?text=",
     ),
   );
   if (width === 390) {

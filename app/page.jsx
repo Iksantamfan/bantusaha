@@ -399,7 +399,7 @@ export default function Home() {
         <div className="wrap">
           <h2>Mulai dari contoh gratis.</h2>
           <Chat>Hubungi lewat WhatsApp</Chat>
-          <p>BantuUsaha · Jakarta · 0857-7609-5147</p>
+          <p>BantuUsaha · Jakarta · 0882-1074-1644</p>
         </div>
       </footer>
       <a
