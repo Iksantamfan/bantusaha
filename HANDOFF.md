@@ -31,3 +31,9 @@ Contoh personal setelah konsultasi, tanpa kewajiban. DP 50%, waktu mulai setelah
 Versi awal sudah ada di main GitHub publik. Iksan meminta organisasi BantuUsaha terpisah dan hanya bila gratis. Jangan gunakan organisasi Kelas X atau mengubah dua proyek lamanya. Periksa kuota sebelum membuat proyek.
 
 Skema memiliki fungsi pembayaran atomik dan kuota publik. Login, penyaringan, DP, tagihan dan kuitansi lulus simulasi lokal. Uji jaringan Supabase dan Midtrans tetap terpisah. Fitur pembayaran ganda di sini mencegah pembukuan dua kali untuk tahap yang sama. Bila dua transfer benar-benar masuk, rekonsiliasi dan pengembalian dana masih manual.
+
+## Database BantuUsaha aktif, 28 Desember 2026
+
+Organisasi BantuUsaha dan proyek dengan nama yang sama sudah dibuat pada paket Free di Asia Pasifik. Gunakan proyek tersebut untuk koneksi aplikasi. Skema dari schema.sql sudah diterapkan melalui SQL Editor. Keempat tabel memiliki RLS aktif. Uji transaksi sementara dengan peran service_role berhasil memeriksa DP, referensi ganda, pelunasan dan pembatasan permintaan. Rollback menyisakan nol pesanan dan nol catatan kuota. Peran anon tidak dapat membaca bu_orders dan authenticated tidak dapat mengeksekusi bu_pay secara langsung.
+
+Tahap berikutnya adalah menyiapkan pengguna admin khusus dan menghubungkan variabel lingkungan secara privat. Jangan menaruh kredensial dalam repo. Koneksi aplikasi ke database aktif, sesi admin nyata, dan transaksi gateway belum diuji. Belum ada izin deploy produksi.
