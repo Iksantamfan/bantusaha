@@ -6,12 +6,14 @@ import DemoWidget, { demoModes } from "../demo-widget";
 
 export default function DemoPage() {
   const [mode, setMode] = useState("kasir");
+  const [initialSub, setInitialSub] = useState("katalog");
   const [full, setFull] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const m = q.get("mode");
     if (demoModes.some((x) => x.id === m)) setMode(m);
+    if (m === "katalog" && q.get("sub") === "booking") setInitialSub("booking");
     if (q.get("paket") === "lengkap") setFull(true);
   }, []);
 
@@ -29,7 +31,7 @@ export default function DemoPage() {
           Tiga contoh yang bisa dicoba sekarang. Semua hanya simulasi.
         </p>
 
-        <DemoWidget mode={mode} setMode={setMode} full={full} setFull={setFull} />
+        <DemoWidget key={initialSub} initialSub={initialSub} mode={mode} setMode={setMode} full={full} setFull={setFull} />
 
         <section className="demo-cta">
           <h2>Mau dibuatkan untuk usaha Anda?</h2>

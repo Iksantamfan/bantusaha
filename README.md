@@ -24,7 +24,7 @@ Setelah ada izin deploy, impor repo ke Vercel dengan preset Next.js. Masukkan va
 
 ## Status
 
-Build lokal dan pemeriksaan layar tersedia. Belum ada deployment, penagihan, pembelian domain atau kampanye. Lihat HANDOFF.md untuk batas versi ini.
+Produksi terverifikasi di https://bantusaha.my.id pada 28 Desember 2026, dari demo-khusus (912fd2b). Lihat HANDOFF.md untuk perbedaan antara produksi dan Preview.
 
 ## Pengujian admin dan migrasi
 
@@ -42,6 +42,6 @@ Jalankan `node tests/preview.mjs` untuk pengujian isolasi peran di database seme
 
 ## Uji halaman pelanggan
 
-Jalankan `node tests/storefront.mjs` dengan server lokal aktif. Gunakan CHROME dan TEST_URL seperti pada `npm test`. Uji ini mengecek gambar, navigasi, personalisasi demo, keranjang, struk simulasi, tabel harga dan pencarian layanan. Nama usaha di demo hanya digunakan dalam state React pada halaman tersebut.
+Jalankan `node tests/storefront.mjs` dengan server lokal aktif. Gunakan CHROME dan TEST_URL seperti pada `npm test`. Uji ini mengecek gambar dan logo, navigasi, pemilihan demo dari kartu harga, perpindahan booking ke layar penuh, tabel harga dan pencarian layanan. Jalankan juga `npm test` untuk memeriksa transaksi simulasi, daftar langkah dan formulir order lokal.
 
 Gunakan branch review untuk Preview. Push ke main pernah memicu Production otomatis. Jangan merge ke main tanpa persetujuan publikasi.

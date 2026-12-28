@@ -51,8 +51,8 @@ function Checklist({ steps, done }) {
   );
 }
 
-export default function DemoWidget({ mode, setMode, full, setFull, embedded = false }) {
-  const [sub, setSub] = useState("katalog");
+export default function DemoWidget({ mode, setMode, full, setFull, embedded = false, initialSub = "katalog" }) {
+  const [sub, setSub] = useState(initialSub);
   const [doneMap, setDoneMap] = useState({
     profil: [false, false, false],
     katalog: [false, false, false],
@@ -86,7 +86,7 @@ export default function DemoWidget({ mode, setMode, full, setFull, embedded = fa
   const src = isBooking ? "/demo-booking.html" : current.src;
   const frameTitle = isBooking ? "Demo booking Kopi Sela" : current.title;
   const fullHref = embedded
-    ? "/demo?mode=" + mode + (mode === "kasir" && full ? "&paket=lengkap" : "")
+    ? "/demo?mode=" + mode + (isBooking ? "&sub=booking" : mode === "kasir" && full ? "&paket=lengkap" : "")
     : src;
 
   function reset(nextMode) {

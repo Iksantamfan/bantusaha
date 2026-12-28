@@ -1,5 +1,17 @@
 # Serah terima BantuUsaha
 
+## Status terverifikasi, 28 Desember 2026 malam
+
+Catatan ini menggantikan status lama di bawah. Produksi https://bantusaha.my.id aktif dari demo-khusus pada commit 912fd2b. Domain www mengalihkan ke domain utama dengan HTTP 308. Konfigurasi Supabase tersedia untuk Production dan Preview. Halaman publik dan API harga mengembalikan HTTP 200. Tidak ada order produksi yang dibuat saat pemeriksaan ini.
+
+Demo tertanam dan halaman /demo memakai app/demo-widget.jsx. Aset utama berupa empat gambar WebP dan tiga logo PNG disajikan dari app/img/[name]/route.js. Salinan asli ketujuh aset tidak ada di public pada snapshot GitHub ini. Jangan ubah URL ke file statis yang tidak tersedia.
+
+Perbaikan untuk ditinjau di Preview mempertahankan mode Booking saat membuka /demo?mode=katalog&sub=booking. Pilihan demo yang diteruskan tidak mencakup data formulir. Tes storefront diperbarui untuk komponen demo saat ini. Versi produksi di atas masih memiliki masalah perpindahan Booking. Cek ulang Safari iPhone fisik sebelum merilis perubahan.
+
+Gunakan branch review dan verifikasi target Vercel. Jangan mengubah produksi, menjalankan iklan, mengaktifkan Midtrans atau mengeluarkan biaya tanpa persetujuan baru.
+
+## Riwayat proyek
+
 ## Keputusan
 
 Studio independen, katalog digital, konsep C. Identitas BU monokrom, kaca tipis, hero produk, animasi awal 1,5 detik, navigasi adaptif. Bahasa Indonesia. Tidak ada testimoni, klien rekaan, klaim hasil, foto pemilik atau Instagram pribadi. Kafe fiktif diberi label simulasi. Domain pilihan bantusaha.my.id belum dibeli. Tujuan publik hanya WhatsApp 6288210741644.

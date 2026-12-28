@@ -25,17 +25,42 @@ try {
       await p.keyboard.press("Escape");
       await p.locator("nav").waitFor({ state: "hidden" });
     }
-    await p.locator(".personalize summary").click();
-    await p.locator(".personalize input").fill("Kedai Senja");
-    await p.getByRole("heading", { name: "Kedai Senja" }).waitFor();
+    assert(
+      await p.locator("header img").evaluate((img) => img.naturalWidth > 0),
+    );
+    const frame = p.locator(".demo-kasir-frame");
+    const expectDemo = async (name) => {
+      await p.locator(`.demo-kasir-frame[src="/demo-${name}.html"]`).waitFor();
+      await frame.contentFrame().locator("body").waitFor();
+      assert.equal(new URL(p.url()).pathname, "/");
+    };
     await p.locator(".playDemo").click();
-    await p.getByRole("heading", { name: "Kedai Senja / Kasir" }).waitFor();
-    await p.locator(".tiles button").first().click();
-    await p.locator(".cartLink").click();
-    await p.getByRole("button", { name: "Tambah Latte", exact: true }).click();
-    await p.getByText("Total Rp64.000", { exact: true }).waitFor();
-    await p.getByRole("button", { name: "Bayar simulasi" }).click();
-    assert.match(await p.locator(".receipt").innerText(), /Kedai Senja/);
+    await expectDemo("kasir");
+    for (const [i, name] of ["profil", "katalog", "kasir", "kasir"].entries()) {
+      await p
+        .locator("article")
+        .nth(i)
+        .getByText("Coba demo", { exact: true })
+        .click();
+      await expectDemo(name);
+      if (name === "kasir") {
+        assert.match(
+          await p.locator(".tier-row .active").innerText(),
+          i === 3 ? /Lengkap/ : /Profesional/,
+        );
+      }
+    }
+    await p.getByRole("tab", { name: /Katalog/ }).click();
+    await p.getByRole("button", { name: /Booking dan Reservasi/ }).click();
+    await expectDemo("booking");
+    await p.locator(".demo-hint a").click();
+    await p.waitForURL((url) => url.pathname === "/demo");
+    await p.locator('.demo-kasir-frame[src="/demo-booking.html"]').waitFor();
+    assert.match(await p.locator(".tier-row .active").innerText(), /Booking/);
+    await p.getByRole("button", { name: /Katalog Produk/ }).click();
+    await p.locator('.demo-kasir-frame[src="/demo-katalog.html"]').waitFor();
+    await p.locator(".demo-back").click();
+    await p.waitForURL((url) => url.pathname === "/");
     await p.locator(".compare summary").click();
     assert.equal(await p.locator(".compare tbody tr").count(), 4);
     assert(
