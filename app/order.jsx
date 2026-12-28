@@ -1,10 +1,9 @@
 import { useState, useRef, useEffect } from "react";
-import { gsap } from "gsap";
+import { ArrowUpRight } from "lucide-react";
 import { money, wa } from "./data";
 import { track } from "./tracking";
 export default function Order({ data, plan, setPlan }) {
-  const [page, G] = useState(0),
-    [business, B] = useState(""),
+  const [business, B] = useState(""),
     [extras, E] = useState([]),
     [style, S] = useState("Diskusi dulu"),
     [domain, D] = useState("Diskusi dulu"),
@@ -13,15 +12,14 @@ export default function Order({ data, plan, setPlan }) {
     [err, X] = useState(""),
     [agree, A] = useState(false),
     [yearly, setYearly] = useState({ d: "", h: "" });
-  const box = useRef(null);
+  const settings = useRef(null);
   const current = data[plan];
   const costs = Number(yearly.d) + 12 * Number(yearly.h);
   const summary = [
-    "Jenis usaha: " + (business || "Belum ditentukan"),
-    current?.[0] + " · " + money(current?.[1] || 0),
-    "Tambahan: " + (extras.join(", ") || "Tidak ada"),
-    "Desain: " + style,
-    "Domain dan hosting: " + domain,
+    business.trim() && "Usaha saya: " + business.trim(),
+    current && extras.length > 0 && "Tambahan: " + extras.join(", "),
+    current && style !== "Diskusi dulu" && "Desain: " + style,
+    current && domain !== "Diskusi dulu" && "Domain dan hosting: " + domain,
     ...(current && costs > 0
       ? [
           "Estimasi tahun pertama termasuk domain dan hosting: " +
@@ -29,29 +27,25 @@ export default function Order({ data, plan, setPlan }) {
             " (belum termasuk fitur tambahan)",
         ]
       : []),
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const opening = current
+    ? "saya mau tanya paket " +
+      current[0] +
+      " BantuUsaha (" +
+      money(current[1]) +
+      ")."
+    : "saya ingin konsultasi dengan BantuUsaha. Bisa bantu pilihkan paket yang cocok?";
+  const message = [opening, summary, token && "Nomor permintaan: " + token]
+    .filter(Boolean)
+    .join("\n");
   useEffect(() => {
-    if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
-      gsap.fromTo(
-        box.current,
-        { opacity: 0.5, x: 10 },
-        { opacity: 1, x: 0, duration: 0.35 },
-      );
-  }, [page]);
-  function choose(i) {
-    setPlan(i);
-    if (i === 3) E(extras.filter((s) => s !== "Keanggotaan"));
-  }
-  function go(n) {
-    G(n);
+    if (plan === 3) E((list) => list.filter((item) => item !== "Keanggotaan"));
     A(false);
     T("");
     X("");
-    requestAnimationFrame(() => {
-      box.current?.focus({ preventScroll: true });
-      box.current?.closest(".cols")?.scrollIntoView({ block: "start" });
-    });
-  }
+  }, [plan, summary, current?.[1]]);
   async function save() {
     L(true);
     try {
@@ -61,7 +55,7 @@ export default function Order({ data, plan, setPlan }) {
         body: JSON.stringify({
           action: "order",
           plan,
-          summary,
+          summary: summary || "Konsultasi paket tanpa tambahan",
           price: current[1],
         }),
       });
@@ -77,220 +71,176 @@ export default function Order({ data, plan, setPlan }) {
     }
   }
   return (
-    <div className="cols">
-      <div className="panel bill">
-        {current ? (
-          <>
-            <strong>{current[0]}</strong>
-            <div className="price">{money(current[1])}</div>
-            <p>
-              DP 50% · {money(current[1] / 2)} / {current[2]} hari kalender /{" "}
-              {plan + 2} revisi
-            </p>
-          </>
-        ) : (
-          "Pilih paket untuk melihat harga dan DP."
-        )}
-        <p>Tambahan, domain dan hosting di luar harga paket.</p>
-      </div>
-      <div
-        ref={box}
-        className="stack"
-        tabIndex={-1}
-        role="group"
-        aria-labelledby="orderTitle"
-      >
-        <small>Langkah {page + 1} / 3</small>
-        <progress aria-label="Tahap pesanan" max="3" value={page + 1} />
-        <h3 id="orderTitle">
-          {
-            [
-              "Apa yang Anda butuhkan?",
-              "Sesuaikan pilihan",
-              "Periksa ringkasan",
-            ][page]
-          }
-        </h3>
-        {page === 0 && (
-          <>
-            {data.map(([title, price], i) => (
-              <button
-                className={"choice " + (plan === i ? "" : "outline")}
-                key={title}
-                aria-pressed={plan === i}
-                onClick={() => choose(i)}
-              >
-                <span>
-                  <strong>
-                    {
-                      [
-                        "Memperkenalkan usaha",
-                        "Menerima pesanan atau reservasi",
-                        "Mencatat transaksi dan shift",
-                        "Menghubungkan dapur atau dua cabang",
-                      ][i]
-                    }
-                  </strong>
-                  <span>
-                    {title} · {money(price)}
-                  </span>
-                </span>
-                <span className="radioDot" aria-hidden="true" />
-              </button>
+    <div
+      className="stack quickOrder"
+      tabIndex={-1}
+      role="group"
+      aria-labelledby="orderTitle"
+    >
+      <fieldset disabled={pending}>
+        <label>
+          Paket
+          <select
+            value={plan}
+            onChange={(e) => setPlan(Number(e.target.value))}
+          >
+            <option value={-1}>Belum yakin, bantu saya pilih</option>
+            {data.map(([title], i) => (
+              <option key={title} value={i}>
+                {title}
+              </option>
             ))}
-            <input
-              aria-label="Jenis usaha (opsional)"
-              maxLength={60}
-              value={business}
-              onChange={(e) => B(e.target.value)}
-              placeholder="Jenis usaha, misalnya kafe (opsional)"
-            />
-          </>
+          </select>
+        </label>
+        {current && (
+          <div aria-live="polite" className="quote">
+            <strong>{money(current[1])}</strong>
+            <span>DP 50% setelah sepakat · {money(current[1] / 2)}</span>
+            <span>
+              {current[2]} hari kalender · {plan + 2} revisi
+            </span>
+            <span>Domain, hosting dan kode sumber dijual terpisah.</span>
+          </div>
         )}
-        {page === 1 && (
-          <>
-            <label>
-              Gaya desain
-              <select value={style} onChange={(e) => S(e.target.value)}>
-                {[
-                  "Diskusi dulu",
-                  "Minimalis",
-                  "Hangat",
-                  "Elegan",
-                  "Ekspresif",
-                ].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Domain dan hosting
-              <select value={domain} onChange={(e) => D(e.target.value)}>
-                {[
-                  "Diskusi dulu",
-                  "Sudah punya",
-                  "Beli sendiri, dibantu konfigurasi",
-                  "Dibantu sesuai tagihan penyedia",
-                ].map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <details>
-              <summary>Fitur tambahan ({extras.length})</summary>
-              <p>
-                Biaya tambahan disepakati saat konsultasi. Fitur bawaan paket
-                tidak dikenai biaya lagi.
-              </p>
-              <div className="options">
-                {[
-                  "Halaman tambahan",
-                  "Integrasi pembayaran otomatis",
-                  "Beberapa bahasa",
-                  ...(plan === 3 ? [] : ["Keanggotaan"]),
-                  "Asisten AI",
-                  "Integrasi API WhatsApp",
-                  "Desain logo",
-                  "SEO lanjutan",
-                  "Fitur khusus",
-                ].map((s) => (
-                  <label key={s}>
-                    <input
-                      type="checkbox"
-                      checked={extras.includes(s)}
-                      onChange={() =>
-                        E(
-                          extras.includes(s)
-                            ? extras.filter((t) => t !== s)
-                            : [...extras, s],
-                        )
-                      }
-                    />
-                    {s}
-                  </label>
-                ))}
-              </div>
-            </details>
-            <details>
-              <summary>Hitung biaya tahun pertama</summary>
-              <Annual
-                estimate={yearly}
-                onEstimate={setYearly}
-                base={current[1]}
-              />
-            </details>
-          </>
+        <label>
+          Jenis usaha <span>(opsional)</span>
+          <input
+            type="text"
+            maxLength={60}
+            value={business}
+            onChange={(e) => B(e.target.value)}
+            placeholder="Misalnya, kedai kopi"
+          />
+        </label>
+        {current && (
+          <details ref={settings}>
+            <summary>Sesuaikan detail (opsional)</summary>
+            <div className="stack preferences">
+              <label>
+                Gaya desain
+                <select value={style} onChange={(e) => S(e.target.value)}>
+                  {[
+                    "Diskusi dulu",
+                    "Minimalis",
+                    "Hangat",
+                    "Elegan",
+                    "Ekspresif",
+                  ].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Domain dan hosting
+                <select value={domain} onChange={(e) => D(e.target.value)}>
+                  {[
+                    "Diskusi dulu",
+                    "Sudah punya",
+                    "Beli sendiri, dibantu konfigurasi",
+                    "Dibantu sesuai tagihan penyedia",
+                  ].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <details>
+                <summary>Fitur tambahan ({extras.length})</summary>
+                <p>
+                  Biaya tambahan disepakati saat konsultasi. Fitur bawaan paket
+                  tidak dikenai biaya lagi.
+                </p>
+                <div className="options">
+                  {[
+                    "Halaman tambahan",
+                    "Integrasi pembayaran otomatis",
+                    "Beberapa bahasa",
+                    ...(plan === 3 ? [] : ["Keanggotaan"]),
+                    "Asisten AI",
+                    "Integrasi API WhatsApp",
+                    "Desain logo",
+                    "SEO lanjutan",
+                    "Fitur khusus",
+                  ].map((s) => (
+                    <label key={s}>
+                      <input
+                        type="checkbox"
+                        checked={extras.includes(s)}
+                        onChange={() =>
+                          E(
+                            extras.includes(s)
+                              ? extras.filter((t) => t !== s)
+                              : [...extras, s],
+                          )
+                        }
+                      />
+                      {s}
+                    </label>
+                  ))}
+                </div>
+              </details>
+              <details>
+                <summary>Hitung biaya tahun pertama</summary>
+                <Annual
+                  estimate={yearly}
+                  onEstimate={setYearly}
+                  base={current[1]}
+                />
+              </details>
+              <button
+                className="outline"
+                onClick={() => {
+                  settings.current.open = false;
+                  settings.current
+                    .querySelector("summary")
+                    .focus({ preventScroll: true });
+                  settings.current.scrollIntoView({ block: "center" });
+                }}
+              >
+                Selesai
+              </button>
+            </div>
+          </details>
         )}
-        {page === 2 && (
-          <>
-            <div className="note">{summary}</div>
-            <p>
-              Kode sumber dijual terpisah. Belum ada kewajiban bayar.{" "}
-              <a href="#FAQ">
-                <u>Baca ketentuan</u>
-              </a>
-            </p>
-            <a
-              className="btn"
-              onClick={() => track("Contact")}
-              href={wa(
-                "saya mau tanya paket " +
-                  current[0] +
-                  " BantuUsaha. " +
-                  (token ? "Ref " + token : "") +
-                  "\n" +
-                  summary,
-              )}
-            >
-              {token || err
-                ? "Kirim ke WhatsApp"
-                : "Kirim ringkasan ke WhatsApp"}
+      </fieldset>
+      <a className="btn" onClick={() => track("Contact")} href={wa(message)}>
+        Lanjut ke WhatsApp <ArrowUpRight aria-hidden="true" size={18} />
+      </a>
+      {current && (
+        <details className="receipt">
+          <summary>Lihat ringkasan</summary>
+          <div className="note">{message}</div>
+          <p>
+            <a href="#FAQ">
+              <u>Baca ketentuan</u>
             </a>
-            {!token && !err ? (
-              <>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={agree}
-                    onChange={() => A(!agree)}
-                  />
-                  Simpan pilihan ini di BantuUsaha untuk konsultasi. Jangan
-                  masukkan data pribadi.
-                </label>
-                <button disabled={!agree || pending} onClick={save}>
-                  {pending ? "Menyimpan…" : "Buat nomor permintaan"}
-                </button>
-              </>
-            ) : (
-              <p>
-                {err ||
-                  "Nomor permintaan " +
-                    token +
-                    ". Kirim ringkasan agar kami dapat membalas."}
-              </p>
-            )}
-          </>
-        )}
-        <div className="row">
-          {page > 0 && (
-            <button
-              disabled={pending}
-              className="outline"
-              onClick={() => go(page - 1)}
-            >
-              Kembali
-            </button>
+          </p>
+          {!token && !err && (
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  disabled={pending}
+                  checked={agree}
+                  onChange={(e) => A(e.target.checked)}
+                />
+                Simpan ringkasan di BantuUsaha untuk konsultasi. Jangan masukkan
+                data pribadi.
+              </label>
+              <button
+                className="outline"
+                disabled={!agree || pending}
+                onClick={save}
+              >
+                {pending ? "Menyimpan…" : "Buat nomor permintaan"}
+              </button>
+            </>
           )}
-          {page < 2 && (
-            <button
-              disabled={page === 0 && !current}
-              onClick={() => go(page + 1)}
-            >
-              {page === 0 ? "Lanjut" : "Lihat ringkasan"}
-            </button>
-          )}
-        </div>
-      </div>
+          <p role="status">
+            {err ||
+              (token && "Nomor permintaan sudah masuk ke pesan WhatsApp.")}
+          </p>
+        </details>
+      )}
     </div>
   );
 }

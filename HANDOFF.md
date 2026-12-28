@@ -2,7 +2,7 @@
 
 ## Revisi antarmuka V2 untuk Preview
 
-Basis revisi ini adalah 6f614c4, termasuk perbaikan tautan booking layar penuh. Produksi tetap terpisah. Halaman utama menonjolkan contoh gratis tanpa kewajiban pesan. Empat pilihan demo langsung terlihat, dengan panduan yang dapat dibuka. Daftar harga menampilkan satu rincian paket sekaligus. Formulir tiga langkah mencakup kebutuhan, penyesuaian, dan ringkasan. Estimasi tahun pertama memakai harga paket ditambah biaya domain tahunan dan 12 bulan hosting yang diisi pengguna. Fitur tambahan dibahas terpisah.
+Basis revisi ini adalah 6f614c4, termasuk perbaikan tautan booking layar penuh. Produksi tetap terpisah. Halaman utama menonjolkan contoh gratis tanpa kewajiban pesan. Empat pilihan demo langsung terlihat, dengan panduan yang dapat dibuka. Daftar harga menampilkan satu rincian paket sekaligus. Revisi setelah ff9ad79 mengganti formulir tiga langkah dengan konsultasi satu layar. Pilihan dari kartu harga langsung terbawa. Tanpa paket, pengunjung dapat meminta rekomendasi di WhatsApp. Jenis usaha opsional. Bila paket dipilih, detail tambahan dan ringkasan dapat dibuka terpisah. Simpan permintaan tetap memerlukan persetujuan pengguna. Estimasi tahun pertama memakai harga paket ditambah biaya domain tahunan dan 12 bulan hosting yang diisi pengguna. Fitur tambahan dibahas terpisah.
 
 Build lokal, check.mjs dan tests/storefront.mjs lulus di Chromium. Lebar 320, 390, 430, 768, 1024 dan 1440 px sudah diperiksa untuk luapan horizontal. Berikutnya periksa di Safari iPhone fisik, terutama saat papan ketik terbuka. Tinjau Preview sebelum publikasi. Jangan gabungkan ke main tanpa izin produksi.
 

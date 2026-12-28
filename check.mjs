@@ -51,8 +51,15 @@ for (const width of [390, 1440, 320]) {
     await checkMessage(card.locator("a.btn"), card);
     await card.getByText("Sesuaikan paket").click();
     await checkMessage(p.locator("header .float"), card);
+    await checkMessage(p.locator("#atur a.btn"), card);
   }
-  await p.locator("#atur .stack > button").first().click();
+  const picker = p.locator("#atur fieldset > label select");
+  await picker.selectOption("-1");
+  assert.match(
+    decodeURIComponent(await p.locator("#atur a.btn").getAttribute("href")),
+    /bantu pilihkan/,
+  );
+  await picker.selectOption("0");
   await checkMessage(p.locator("header .float"), p.locator("article").first());
   await p.locator(".hero .outline").click();
   await p.locator(".demo-kasir-frame").waitFor();
@@ -76,7 +83,10 @@ for (const width of [390, 1440, 320]) {
     null,
     { timeout: 10000 },
   );
-  await p.locator(".demo-picker").getByRole("button", { name: /Katalog/ }).click();
+  await p
+    .locator(".demo-picker")
+    .getByRole("button", { name: /Katalog/ })
+    .click();
   await p.locator(".demo-kasir-frame").scrollIntoViewIfNeeded();
   const katalog = p.frameLocator(".demo-kasir-frame");
   await katalog.locator("#startCustomerBtn").click();
@@ -109,7 +119,10 @@ for (const width of [390, 1440, 320]) {
     null,
     { timeout: 10000 },
   );
-  await p.locator(".demo-picker").getByRole("button", { name: /Website Profil/ }).click();
+  await p
+    .locator(".demo-picker")
+    .getByRole("button", { name: /Website Profil/ })
+    .click();
   await p.locator(".demo-kasir-frame").scrollIntoViewIfNeeded();
   const profil = p.frameLocator(".demo-kasir-frame");
   await profil.locator(".menu-card").first().scrollIntoViewIfNeeded();
@@ -130,13 +143,15 @@ for (const width of [390, 1440, 320]) {
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:3000");
   await p.waitForTimeout(600);
   await p.locator("article").first().getByText("Sesuaikan paket").click();
-  await click("Lanjut");
-  await p.locator("#atur select").first().selectOption("Elegan");
+  await p.getByPlaceholder("Misalnya, kedai kopi").fill("Kafe");
+  await p.getByText("Sesuaikan detail (opsional)").click();
+  await p.locator("#atur .preferences select").first().selectOption("Elegan");
   await p.getByText("Hitung biaya tahun pertama").click();
   await p.locator("#atur .estimate input").first().fill("100000");
   await p.locator("#atur .estimate input").last().fill("20000");
   await p.getByText(/Estimasi tahun pertama · Rp840.000/).waitFor();
-  await click("Lihat ringkasan");
+  await click("Selesai");
+  await p.getByText("Lihat ringkasan").click();
   assert.match(await p.locator("#atur .note").innerText(), /Rp840.000/);
   await noOverflow();
   assert(
@@ -144,10 +159,13 @@ for (const width of [390, 1440, 320]) {
       "https://wa.me/6288210741644?text=",
     ),
   );
-  const draft = new URL(await p.locator("#atur .stack a.btn").getAttribute("href"));
-  assert.match(draft.searchParams.get("text"), /Rp840[.]000/);
+  const draft = new URL(
+    await p.locator("#atur .stack a.btn").getAttribute("href"),
+  );
+  for (const term of [/Rp840[.]000/, /Kafe/, /Elegan/])
+    assert.match(draft.searchParams.get("text"), term);
   if (width === 390) {
-    await p.locator("#atur input[type=checkbox]").check();
+    await p.locator("#atur .receipt input[type=checkbox]").check();
     await click("Buat nomor permintaan");
     await p.getByText(/Permintaan belum tersimpan/).waitFor();
   }

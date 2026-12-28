@@ -24,7 +24,7 @@ Setelah ada izin deploy, impor repo ke Vercel dengan preset Next.js. Masukkan va
 
 ## Status
 
-Revisi V2 untuk Preview memperbarui tampilan awal, navigasi empat demo, perbandingan paket dan formulir tiga langkah. Estimasi tahun pertama ikut masuk ke draf WhatsApp bila pengunjung mengisi biaya domain atau hosting. Tidak ada perubahan skema database.
+Revisi V2 untuk Preview memperbarui tampilan awal, navigasi empat demo, perbandingan paket dan konsultasi satu layar. Pengunjung bisa langsung membuka WhatsApp tanpa harus memilih paket atau mengisi kolom apa pun. Estimasi tahun pertama ikut masuk ke draf WhatsApp bila pengunjung mengisi biaya domain atau hosting. Tidak ada perubahan skema database.
 
 Produksi terverifikasi di https://bantusaha.my.id pada 28 Desember 2026, dari demo-khusus (912fd2b). Lihat HANDOFF.md untuk perbedaan antara produksi dan Preview.
 

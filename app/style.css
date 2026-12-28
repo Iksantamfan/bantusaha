@@ -1946,3 +1946,30 @@ header .brand-logo { height: 26px; }
   .demo-wa {font-size:12px;padding-inline:12px}
   .demoPrice strong {font-size:20px}
 }
+
+#atur .consult {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8%;align-items:start}
+#atur h2 {margin:16px 0;max-width:13ch;text-wrap:balance}
+#atur .consult>div>p {max-width:40ch;margin:0}
+#atur .quickOrder {gap:16px;grid-template-columns:minmax(0,1fr);border:1px solid #ffffff26;background:linear-gradient(140deg,#ffffff10,#ffffff04);border-radius:26px;padding:clamp(18px,3vw,34px)}
+#atur fieldset {border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#atur .quickOrder label {display:block;font-size:14px;font-weight:500}
+#atur .quickOrder label span {color:#bbb;font-weight:400}
+#atur .quickOrder :is(input[type=text],select) {min-width:0;color:white;font-size:16px;min-height:48px;padding:12px;letter-spacing:-.02em;text-overflow:ellipsis}
+#atur .quickOrder input::placeholder {color:#aaa}
+#atur .quote {display:grid;gap:3px;font-size:13px;color:#ccc;line-height:1.45}
+#atur .quote strong {color:white;font-size:24px;letter-spacing:-.04em}
+#atur .quickOrder details {padding:0;font-size:14px}
+#atur .quickOrder summary {min-height:46px;align-items:center;font-weight:500}
+#atur .preferences {padding:6px 0 14px}
+#atur .receipt summary {justify-content:center;color:#ccc;gap:8px}
+#atur .receipt button {margin-top:12px;width:100%}
+#atur .quickOrder .options label {display:flex}
+#atur .quickOrder .btn {margin:0;width:100%}
+#atur .quickOrder:has(.receipt) {padding-bottom:8px;gap:8px}
+@media(max-width:850px){
+ #atur .consult {grid-template-columns:minmax(0,1fr);gap:20px;max-width:540px}
+ #atur h2 {font-size:clamp(30px,8vw,42px);max-width:none;margin:10px 0}
+ #atur .consult>div>p {font-size:14px}
+ #atur .quickOrder {padding:16px;border-radius:20px}
+ #atur fieldset {gap:12px}
+}

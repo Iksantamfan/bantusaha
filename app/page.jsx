@@ -66,8 +66,6 @@ export default function Home() {
     [showAll, setShowAll] = useState(false),
     [cat, C] = useState(""),
     [activeCard, setActiveCard] = useState(0),
-    [orderOpen, setOrderOpen] = useState(false),
-    [orderKey, resetOrder] = useState(0),
     [data, R] = useState(plans),
     [plan, setPlan] = useState(-1),
     [demoKey, setDemoKey] = useState(0),
@@ -87,7 +85,6 @@ export default function Home() {
           document.getElementById("paket-" + found[1])?.scrollIntoView(),
         );
       }
-      if (location.hash === "#atur") setOrderOpen(true);
     }
     followHash();
     window.addEventListener("hashchange", followHash);
@@ -212,15 +209,13 @@ export default function Home() {
     };
   }, []);
   function pick(n) {
-    setOrderOpen(true);
-    resetOrder((key) => key + 1);
     setPlan(n);
     track("Configure", data[n]?.[0]);
     requestAnimationFrame(() => {
       document
         .querySelector("#atur [role=group]")
         ?.focus({ preventScroll: true });
-      document.querySelector("#atur .cols")?.scrollIntoView();
+      document.getElementById("atur")?.scrollIntoView();
     });
   }
   function test(n) {
@@ -584,30 +579,16 @@ export default function Home() {
           </div>
         </section>
         <section className="dark" id="atur">
-          <div className="wrap">
-            <label>04 / Rancang pesanan</label>
-            <h2>Susun pesanan.</h2>
-            <p>
-              Tiga langkah untuk memilih paket dan menghitung anggaran. Jika
-              ingin bertanya dulu, langsung hubungi kami.
-            </p>
-            <div className="row startOrder">
-              <button
-                aria-expanded={orderOpen}
-                onClick={() =>
-                  orderOpen ? setOrderOpen(false) : setOrderOpen(true)
-                }
-              >
-                {orderOpen ? "Tutup formulir" : "Mulai pilih paket"}{" "}
-                {orderOpen ? <Minus /> : <ArrowRight />}
-              </button>
-              <Chat cls="outline" text={inquiry}>
-                Tanya via WhatsApp
-              </Chat>
+          <div className="wrap consult">
+            <div>
+              <label>04 / Konsultasi</label>
+              <h2 id="orderTitle">Ceritakan usaha Anda.</h2>
+              <p>
+                Belum tahu paket yang cocok? Langsung tanya lewat WhatsApp. Anda
+                bisa minta contoh gratis tanpa kewajiban pesan.
+              </p>
             </div>
-            <div hidden={!orderOpen}>
-              <Order key={orderKey} plan={plan} setPlan={setPlan} data={data} />
-            </div>
+            <Order plan={plan} setPlan={setPlan} data={data} />
           </div>
         </section>
         <Info />
