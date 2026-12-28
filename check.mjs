@@ -55,7 +55,7 @@ for (const width of [390, 1440, 320]) {
   await p.locator("#atur .stack > button").first().click();
   await checkMessage(p.locator("header .float"), p.locator("article").first());
   await p.locator(".hero .outline").click();
-  await p.getByText("Ini ContohPosKasir").waitFor();
+  await p.getByText("ContohPosKasir di HP").waitFor();
   await noOverflow();
   const kasir = p.frameLocator(".demo-kasir-frame");
   await kasir.getByText("PIN Demo:").waitFor();
@@ -77,6 +77,7 @@ for (const width of [390, 1440, 320]) {
     { timeout: 10000 },
   );
   await p.getByRole("tab", { name: /Katalog/ }).click();
+  await p.locator(".demo-kasir-frame").scrollIntoViewIfNeeded();
   const katalog = p.frameLocator(".demo-kasir-frame");
   await katalog.locator("#startCustomerBtn").click();
   await katalog.locator(".menu-card").first().waitFor();
@@ -86,13 +87,14 @@ for (const width of [390, 1440, 320]) {
   await katalog.locator("#cartCustomerName").fill("Budi");
   await katalog.locator("#submitOrderBtn").evaluate((el) => el.click());
   await katalog.locator("#simPaidBtn").evaluate((el) => el.click());
-  await katalog.getByText(/NOMOR ANTREAN/i).waitFor();
+  await katalog.getByText("NOMOR ANTREAN", { exact: true }).waitFor();
   await p.waitForFunction(
     () => document.querySelectorAll(".demo-steps li.done").length === 3,
     null,
     { timeout: 10000 },
   );
-  await p.getByRole("button", { name: /Booking · ContohBooking/ }).click();
+  await p.getByRole("button", { name: /Booking dan Reservasi/ }).click();
+  await p.locator(".demo-kasir-frame").scrollIntoViewIfNeeded();
   const booking = p.frameLocator(".demo-kasir-frame");
   const slot = booking.locator(".slot-btn:not([disabled])").first();
   await slot.scrollIntoViewIfNeeded();
@@ -100,6 +102,7 @@ for (const width of [390, 1440, 320]) {
   await booking.locator("#custName").fill("Budi");
   await booking.locator("#custPhone").fill("081234567890");
   await booking.locator("#btnSubmitBooking").evaluate((el) => el.click());
+  await booking.locator("#btnPayQris").evaluate((el) => el.click());
   await booking.getByText(/KODE BOOKING LIVE/i).waitFor();
   await p.waitForFunction(
     () => document.querySelectorAll(".demo-steps li.done").length === 3,
@@ -107,6 +110,7 @@ for (const width of [390, 1440, 320]) {
     { timeout: 10000 },
   );
   await p.getByRole("tab", { name: /Website Profil/ }).click();
+  await p.locator(".demo-kasir-frame").scrollIntoViewIfNeeded();
   const profil = p.frameLocator(".demo-kasir-frame");
   await profil.locator(".menu-card").first().scrollIntoViewIfNeeded();
   await profil.locator(".menu-card").first().click();

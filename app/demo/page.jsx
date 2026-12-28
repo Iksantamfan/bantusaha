@@ -9,8 +9,8 @@ const modes = [
     label: "Website Profil",
     price: "Rp500.000",
     result: "Pelanggan lihat menu, foto, lokasi, dan jam buka, lalu chat WhatsApp Anda.",
-    head: "Ini contoh website usaha Anda. Pelanggan lihat menu, foto, lokasi, dan jam buka, lalu chat WhatsApp Anda. Coba ketuk menu dan galerinya.",
-    steps: ["Ketuk satu menu", "Buka satu foto galeri", "Lihat lokasi dan kontak"],
+    head: "Contoh website usaha Anda, semua tinggal ketuk.",
+    steps: ["Ketuk menu", "Buka foto", "Lihat lokasi"],
     src: "/demo-profil.html",
     title: "Demo website profil Kopi Sela",
     hint: "Website profil lengkap seperti website usaha beneran. Semua menu, foto, dan tombolnya bisa diketuk.",
@@ -20,26 +20,26 @@ const modes = [
     label: "Katalog & Booking",
     price: "Rp1.000.000",
     result: "Pelanggan pilih menu sendiri, atur jumlah, lalu pesanan masuk dan dibayar.",
-    head: "Ini ContohAutoOrder dan ContohBooking. Pelanggan pesan sendiri dari meja atau booking slot, tanpa login, pesanan masuk ke dapur dan kasir Anda.",
-    steps: ["Scan QR meja, buka menu", "Ketuk menu, masuk keranjang", "Kirim pesanan, bayar simulasi"],
+    head: "Pelanggan pesan sendiri, pesanan masuk ke dapur dan kasir.",
+    steps: ["Scan QR meja", "Pilih menu", "Bayar simulasi"],
     src: "/demo-katalog.html",
-    title: "Demo katalog ContohAutoOrder",
-    hint: "Demo lama ContohAutoOrder. Pilih nomor meja, ketuk Scan QR & Buka Menu, lalu pesan seperti pelanggan Anda.",
+    title: "Demo katalog produk Kopi Sela",
+    hint: "Pilih nomor meja, ketuk Scan QR & Buka Menu, lalu pesan seperti pelanggan Anda.",
   },
   {
     id: "kasir",
     label: "Kasir",
     price: "Rp1.750.000",
     result: "Catat penjualan di HP atau tablet, total dan kembalian terhitung sendiri.",
-    head: "Ini ContohPosKasir, kasir di HP atau tablet Anda. Masuk PIN Kasir 1111, ketuk menu, lalu bayar. Tidak ada uang beneran yang berpindah.",
-    steps: ["Masuk PIN Kasir 1111", "Ketuk satu menu, masuk keranjang", "Bayar, lihat struknya"],
+    head: "ContohPosKasir di HP atau tablet Anda. PIN Kasir 1111.",
+    steps: ["Masuk PIN Kasir 1111", "Ketuk menu", "Bayar, lihat struk"],
     src: "/demo-kasir.html",
     title: "Demo kasir ContohPosKasir",
     hint: "Demo kasir ContohPosKasir. PIN Kasir 1111, PIN Admin 1234 untuk lihat laporan dan kelola menu.",
   },
 ];
 
-const bookingSteps = ["Pilih tanggal dan jam slot", "Isi nama Anda", "Kirim booking, slot terkunci"];
+const bookingSteps = ["Pilih slot", "Isi nama", "Kirim booking"];
 
 function Checklist({ steps, done }) {
   return (
@@ -96,7 +96,7 @@ export default function DemoPage() {
   const steps = isBooking ? bookingSteps : current.steps;
   const done = doneMap[isBooking ? "booking" : mode];
   const src = isBooking ? "/demo-booking.html" : current.src;
-  const frameTitle = isBooking ? "Demo booking ContohBooking" : current.title;
+  const frameTitle = isBooking ? "Demo booking Kopi Sela" : current.title;
 
   function reset(nextMode) {
     const target = nextMode || mode;
@@ -123,10 +123,9 @@ export default function DemoPage() {
       </header>
 
       <main className="demo-wrap">
-        <p className="demo-kicker">Website khusus demo</p>
         <h1>Coba dulu, baru putuskan.</h1>
         <p className="demo-lead">
-          Ini contoh untuk usaha fiktif. Semua pesanan, booking, dan pembayaran hanya simulasi, tidak ada uang yang berpindah.
+          Tiga contoh yang bisa dicoba sekarang. Semua hanya simulasi.
         </p>
 
         <div className="demo-picker" role="tablist" aria-label="Pilih demo">
@@ -148,7 +147,6 @@ export default function DemoPage() {
         <section className="demo-panel" aria-live="polite">
           <div className="demo-head">
             <div>
-              <p className="demo-kicker">{current.label} · {mode === "kasir" && full ? "Rp2.500.000" : current.price}</p>
               <h2>{current.head}</h2>
             </div>
             <button className="demo-reset" onClick={() => reset()}><RotateCcw /> Ulangi</button>
@@ -171,21 +169,16 @@ export default function DemoPage() {
           {mode === "katalog" && (
             <div className="tier-row">
               <button className={sub === "katalog" ? "active" : ""} onClick={() => setSub("katalog")}>
-                <b>Katalog · ContohAutoOrder</b>
+                <b>Katalog Produk</b>
                 <small>Pelanggan pesan sendiri dari QR meja</small>
               </button>
               <button className={sub === "booking" ? "active" : ""} onClick={() => setSub("booking")}>
-                <b>Booking · ContohBooking</b>
-                <small>Reservasi slot terkunci DP, anti no-show</small>
+                <b>Booking dan Reservasi</b>
+                <small>Reservasi jadwal terkunci uang muka</small>
               </button>
             </div>
           )}
 
-          <p className="demo-hint">
-            {isBooking
-              ? "Demo lama ContohBooking. Pilih jenis usaha, tanggal, dan jam, lalu isi nama dan kirim bookingnya."
-              : current.hint}
-          </p>
           <iframe
             key={src}
             ref={frame}
@@ -200,6 +193,17 @@ export default function DemoPage() {
             </a>
             .
           </p>
+          {done.every(Boolean) && (
+            <div className="demo-done" role="status">
+              <div>
+                <b>Demo selesai. Kebayang kalau ini usaha Anda?</b>
+                <p>Nama, menu, foto, dan harga diganti punya Anda. Minta contoh gratisnya dulu.</p>
+              </div>
+              <a className="demo-primary" href={wa("saya sudah coba demo " + current.label + " BantuUsaha, mau minta contoh gratis untuk usaha saya.")}>
+                Minta contoh gratis <ArrowRight />
+              </a>
+            </div>
+          )}
           {mode === "kasir" && full && (
             <p className="demo-note">
               Versi Lengkap Rp2.500.000: semua fitur demo ini, ditambah layar dapur dan 2 cabang.

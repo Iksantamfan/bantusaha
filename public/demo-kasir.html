@@ -5663,5 +5663,113 @@
       report();
     })();
   </script>
+
+<!-- BantuUsaha showcase polish 28 Des 2026 -->
+<style>
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { font-size: 16px; }
+  button, a, input, select, textarea { touch-action: manipulation; }
+  .menu-card { box-shadow: 0 14px 32px rgba(60,30,5,.14) !important; }
+  .menu-card-photo { opacity: 1 !important; }
+  .menu-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  @media (max-width: 640px) {
+    .landing-subtitle { font-size: 15px !important; line-height: 1.5 !important; }
+    .landing-title { font-size: clamp(26px, 7.6vw, 38px) !important; letter-spacing: -.02em; white-space: nowrap; }
+    .mode-card { padding: 18px !important; }
+    .mode-card h2 { font-size: 21px !important; }
+    .mode-features li:nth-child(n+3) { display: none !important; }
+    .hero { padding: 20px !important; }
+    .hero h1 { font-size: 29px !important; line-height: 1.14 !important; }
+    .hero-metrics { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+    .hero-stat { padding: 13px !important; }
+    .sync-pill { display: none !important; }
+  }
+
+  .menu-card-veil { background: linear-gradient(180deg, rgba(30,15,0,.05) 0%, rgba(30,15,0,.12) 42%, rgba(35,16,0,.62) 100%) !important; }
+  .menu-card-glass-panel { background: linear-gradient(160deg, rgba(35,16,0,.34), rgba(35,16,0,.52)) !important; backdrop-filter: blur(2px) !important; -webkit-backdrop-filter: blur(2px) !important; margin-top: 54px !important; }
+  .menu-card-name, .menu-card-desc, .menu-card-price { text-shadow: 0 1px 6px rgba(0,0,0,.45); }
+  @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+</style>
+<script>
+(function () {
+  var localPhotos = ["/demo-kopi.webp", "/demo-cafe.webp", "/demo-kopi.webp"];
+  var positions = ["50% 38%", "30% 48%", "68% 42%", "50% 65%", "78% 55%", "24% 62%"];
+  var pairs = [
+    ["Demo sistem auto order QR meja dari pilih menu, atur level pedas 0-8, pembayaran QRIS dinamis/tunai/e-wallet, hingga antrean dapur dan cetak struk kasir realtime.", "Pelanggan pesan dari meja, pilih level pedas, bayar QRIS atau tunai, nomor antrean langsung masuk dapur."],
+    ["Pilih usaha, lihat ketersediaan kalender 14 hari ke depan secara langsung, lalu kunci jadwal melalui QRIS dinamis atau konfirmasi admin untuk mencegah booking fiktif dan no-show.", "Pilih usaha dan jadwal kosong 14 hari ke depan, kunci dengan uang muka QRIS, jadwal Anda aman."],
+    ["Booking Slot Nyata Tanpa Login, Terkunci DP, Sinkron ke Admin", "Booking jadwal tanpa login, terkunci uang muka"],
+    ["Live Demo Sistem Reservasi", "Contoh reservasi online"],
+    ["Sistem Reservasi dan Booking Multi Usaha", "Reservasi cafe, salon, gym, laundry"],
+    ["Anti No-Show Aktif", "Anti batal sepihak"],
+    ["anti no-show", "anti batal sepihak"],
+    ["Mode Pelanggan (Scan QR Meja)", "Pelanggan pesan dari meja"],
+    ["Mode Kasir / Dapur (POS)", "Kasir dan dapur"],
+    ["Tips Uji Realtime 2 Tab:", "Coba dua layar:"],
+    ["Sinkron Realtime", "Terhubung langsung"],
+    ["Portal Operasional", "Halaman Pemilik"],
+    ["Portal Admin", "Halaman Pemilik"],
+    ["QRIS Dinamis", "QRIS nominal pas"],
+    ["QRIS dinamis", "QRIS nominal pas"],
+    ["QRIS DINAMIS", "QRIS NOMINAL PAS"],
+    ["No-Show", "Tidak Datang"],
+    ["no-show", "tidak datang"],
+    ["Realtime", "Langsung"],
+    ["realtime", "langsung"],
+    ["REALTIME", "LANGSUNG"],
+    ["tersinkron", "terhubung"],
+    ["sinkronisasi", "koneksi"],
+    ["Sinkron", "Terhubung"],
+    ["sinkron", "terhubung"],
+    ["struk thermal", "struk"],
+    ["database online", "server online"],
+    ["tanpa refresh", "tanpa muat ulang"],
+    ["Booking Aktif Sistem", "Booking aktif"],
+    ["Slot Terkunci Hari Ini", "Jadwal terkunci hari ini"]
+  ];
+  function fixImages(root) {
+    var imgs = root.querySelectorAll ? root.querySelectorAll("img") : [];
+    imgs.forEach(function (img, i) {
+      var src = img.getAttribute("src") || "";
+      if (src.indexOf("unsplash") !== -1 || src.indexOf("http") === 0) {
+        img.src = localPhotos[i % localPhotos.length];
+        img.style.objectPosition = positions[i % positions.length];
+        img.classList.add("loaded");
+      }
+      img.addEventListener("error", function () {
+        if (img.dataset.fallback) return;
+        img.dataset.fallback = "1";
+        img.src = localPhotos[i % localPhotos.length];
+        img.classList.add("loaded");
+      }, { once: true });
+    });
+  }
+  function fixText(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentElement;
+        if (!p || p.closest("script, style, textarea")) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var v = n.nodeValue, orig = v;
+      pairs.forEach(function (pr) { if (v.indexOf(pr[0]) !== -1) v = v.split(pr[0]).join(pr[1]); });
+      if (v !== orig) n.nodeValue = v;
+    });
+  }
+  var queued = false;
+  function polish() {
+    queued = false;
+    fixImages(document);
+    fixText(document.body);
+  }
+  function queue() { if (!queued) { queued = true; requestAnimationFrame(polish); } }
+  polish();
+  new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+
 </body>
 </html>
