@@ -84,3 +84,9 @@ Tidak ada pesan WhatsApp atau pembayaran yang dikirim. Tunggu keputusan Iksan se
 Penting untuk deployment berikutnya. Push dokumentasi ffc7340 ke main memicu deployment Production otomatis di Vercel tanpa persetujuan produksi. Periksa status Vercel terkini sebelum melakukan perubahan. Gunakan branch review untuk Preview. Jangan merge atau push main tanpa persetujuan produksi.
 
 Header tetap menyediakan WhatsApp sesuai pilihan di formulir. Pilih paket membuka harga. Di HP, daftar ringkas mengarah ke empat kartu vertikal. Setiap kartu menyediakan chat langsung, demo dan formulir opsional. Panduan demo dapat dibuka sesuai kebutuhan. Uji lokal menggunakan Chromium dengan ukuran layar simulasi, belum Safari fisik.
+
+## Pembaruan tampilan pelanggan
+
+Tampilan monokrom baru memakai ilustrasi kasir fiktif di public/kedai.webp. Urutan halaman kini dimulai dari penawaran, ketentuan utama, demo, harga, layanan tambahan dan perancang pesanan. Nama usaha di demo tidak ikut masuk ke permintaan atau WhatsApp. Harga, ketentuan, nomor tujuan, admin dan integrasi tidak berubah.
+
+Sebelum publikasi, cek Safari iPhone fisik dan minta izin eksplisit. Gunakan branch review dan jangan dorong perubahan ke main selama izin produksi belum ada.

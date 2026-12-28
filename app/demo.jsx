@@ -35,12 +35,12 @@ function Photo({ i }) {
       className="thumb"
       style={{
         backgroundPosition:
-          [38.2, 50.9, 63.6][i % 3] + "% " + (i < 3 ? 49.4 : 75.5) + "%",
+          [38.5, 52.1, 65.6][i % 3] + "% " + (i < 3 ? 49.9 : 76.1) + "%",
       }}
     />
   );
 }
-export default function Demo({ mode, full, setFull }) {
+export default function Demo({ name, mode, full, setFull }) {
   const [custom, U] = useState(""),
     [customPrice, V] = useState(""),
     [extra, Z] = useState([]);
@@ -65,13 +65,17 @@ export default function Demo({ mode, full, setFull }) {
     count = items.reduce((s, i) => s + cart[i], 0);
   const hist = sales.filter((x) => x.branch === branch),
     stock = 5000 - hist.reduce((s, x) => s + x.count * 18, 0);
+  const matches = (d, i) =>
+    d.toLowerCase().includes(q.toLowerCase().trim()) &&
+    (!filter || filter === ([1, 4].includes(i) ? "Dingin" : "Panas"));
   function add(i, n) {
     C({ ...cart, [i]: (cart[i] || 0) + n });
     M("");
   }
   function pay() {
     const receipt =
-      "Kopi Sela · Simulasi #" +
+      name +
+      " · Simulasi #" +
       (sales.length + 1) +
       "\n" +
       items.map((i) => cart[i] + " × " + drinks[i]).join("\n") +
@@ -156,7 +160,7 @@ export default function Demo({ mode, full, setFull }) {
             <>
               <div className="poster">
                 <small>Jakarta · Kafe fiktif</small>
-                <h3>Kopi Sela</h3>
+                <h3>{name}</h3>
                 <p>Untuk jeda di tengah kota.</p>
               </div>
               <div className="row">
@@ -172,8 +176,10 @@ export default function Demo({ mode, full, setFull }) {
               </div>
               {tab === 0 ? (
                 drinks.map((t, i) => (
-                  <div className="step" key={t}>
-                    {t} · {money(prices[i])}
+                  <div className="menuItem" key={t}>
+                    <Photo i={i} />
+                    <strong>{t}</strong>
+                    <span>{money(prices[i])}</span>
                   </div>
                 ))
               ) : tab === 1 ? (
@@ -191,7 +197,9 @@ export default function Demo({ mode, full, setFull }) {
             </>
           ) : (
             <>
-              <h3>Kopi Sela / {mode === 1 ? "Pesan online" : "Kasir"}</h3>
+              <h3>
+                {name} / {mode === 1 ? "Pesan online" : "Kasir"}
+              </h3>
               {mode === 2 && (
                 <div className="row">
                   {["Profesional", "Lengkap"].map((s, i) => (
@@ -221,6 +229,8 @@ export default function Demo({ mode, full, setFull }) {
               <div className="work">
                 <div className="stack">
                   <input
+                    aria-label="Cari minuman"
+                    type="search"
                     placeholder="Cari minuman"
                     value={q}
                     onChange={(e) => Q(e.target.value)}
@@ -272,32 +282,62 @@ export default function Demo({ mode, full, setFull }) {
                   <div className="tiles">
                     {drinks.map(
                       (d, i) =>
-                        d.toLowerCase().includes(q.toLowerCase()) &&
-                        (!filter ||
-                          filter ===
-                            ([1, 4].includes(i) ? "Dingin" : "Panas")) && (
+                        matches(d, i) && (
                           <button key={i} onClick={() => add(i, 1)}>
                             <Photo i={i % 6} />
                             {d}
-                            <span>+ {money(prices[i])}</span>
+                            <span>
+                              {cart[i] ? cart[i] + " × " : "+ "}
+                              {money(prices[i])}
+                            </span>
                           </button>
                         ),
                     )}
                   </div>
+                  {!drinks.some(matches) && (
+                    <div role="status">
+                      Minuman belum ditemukan.
+                      <button
+                        className="plain"
+                        onClick={() => {
+                          Q("");
+                          F("");
+                        }}
+                      >
+                        Tampilkan semua
+                      </button>
+                    </div>
+                  )}
+                  {count > 0 && (
+                    <a className="btn cartLink" href="#pesananDemo">
+                      {count} minuman · {money(sum)} <span>Lihat pesanan</span>
+                    </a>
+                  )}
                 </div>
-                <div className="stack">
+                <div className="stack" id="pesananDemo">
                   <h3>Pesanan</h3>
                   {items.map((i) => (
                     <div key={i}>
                       {drinks[i]}
                       <div className="row">
-                        <button onClick={() => add(i, -1)}>−</button>
+                        <button
+                          aria-label={"Kurangi " + drinks[i]}
+                          onClick={() => add(i, -1)}
+                        >
+                          −
+                        </button>
                         {cart[i]}
-                        <button onClick={() => add(i, 1)}>+</button>
+                        <button
+                          aria-label={"Tambah " + drinks[i]}
+                          onClick={() => add(i, 1)}
+                        >
+                          +
+                        </button>
                       </div>
                     </div>
                   ))}
                   <input
+                    aria-label="Catatan pesanan"
                     placeholder="Catatan pesanan"
                     value={note}
                     onChange={(e) => N(e.target.value)}
