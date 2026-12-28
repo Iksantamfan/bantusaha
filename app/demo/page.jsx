@@ -18,7 +18,7 @@ export default function DemoPage() {
   return (
     <div className="demo-page">
       <header className="demo-top">
-        <a href="/" className="demo-back"><ArrowLeft /> BantuUsaha</a>
+        <a href="/" className="demo-back" aria-label="Kembali ke BantuUsaha"><ArrowLeft /> <img className="demo-logo" src="/img/logo-bantusaha" alt="BantuUsaha, Web and Mobile App Development" /></a>
         <strong>Demo</strong>
         <a className="demo-wa" href={wa("saya mau tanya demo BantuUsaha.")}><MessageCircle /> WhatsApp</a>
       </header>

@@ -213,18 +213,8 @@ export default function Home() {
   return (
     <>
       <header>
-        <a className="brand" href="#Beranda" onClick={() => M(false)}>
-          <span className="mark" aria-hidden="true">
-            {Array.from({ length: 8 }, (_, i) => (
-              <img
-                key={i}
-                src="/bu.svg"
-                alt=""
-                style={{ transform: "translateZ(" + i * 0.55 + "px)" }}
-              />
-            ))}
-          </span>
-          BantuUsaha
+        <a className="brand" href="#Beranda" onClick={() => M(false)} aria-label="BantuUsaha">
+          <img className="brand-logo" src="/img/logo-bantusaha" alt="BantuUsaha, Web and Mobile App Development" />
         </a>
         <nav
           aria-label="Navigasi utama"

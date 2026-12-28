@@ -4,6 +4,7 @@ const title = "BantuUsaha | Website dan kasir untuk UMKM";
 const description =
   "Coba demo dan minta contoh gratis tanpa kewajiban pesan. Website mulai Rp500.000. Konsultasi langsung melalui WhatsApp.";
 export const metadata = {
+  icons: { icon: "/img/logo-bantusaha-icon", apple: "/img/logo-bantusaha-kotak" },
   title,
   description,
   metadataBase: new URL(

@@ -131,6 +131,7 @@ export default function DemoWidget({ mode, setMode, full, setFull, embedded = fa
           <button className="demo-reset" onClick={() => reset()}><RotateCcw /> Ulangi</button>
         </div>
         <Checklist steps={steps} done={done} />
+        <p className="demo-note-small">Ini hanya demo. Website dan sistem aslinya dibuat khusus untuk usaha Anda setelah order.</p>
 
         {mode === "kasir" && (
           <div className="tier-row">
