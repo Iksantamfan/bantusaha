@@ -69,7 +69,7 @@ export default function Info() {
           {steps.map(([k, s], i) => (
             <div key={k} className="step cols">
               <h3>
-                0{i + 1}　{k}
+                <span>0{i + 1}</span> {k}
               </h3>
               <p>{s}</p>
             </div>
@@ -80,13 +80,15 @@ export default function Info() {
         <div className="wrap">
           <label>06 / Pertanyaan dan ketentuan</label>
           <h2>Sebelum Anda memesan.</h2>
-          {faq.map(([k, s], i) => (
-            <details key={k}>
-              <summary>{k}</summary>
-              <p>{s}</p>
-              {i === 1 && <Annual />}
-            </details>
-          ))}
+          <div className="questions">
+            {faq.map(([k, s], i) => (
+              <details key={k}>
+                <summary>{k}</summary>
+                <p>{s}</p>
+                {i === 1 && <Annual />}
+              </details>
+            ))}
+          </div>
         </div>
       </section>
     </>

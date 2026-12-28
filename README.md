@@ -39,3 +39,9 @@ Jalankan schema.sql utuh di proyek khusus BantuUsaha sebelum mengaktifkan penyim
 Untuk BantuUsaha Preview, jalankan schema.sql lalu preview.sql. Gunakan NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY berisi publishable key, dan BU_SERVER_TOKEN acak sepanjang 32 byte dalam bentuk heksadesimal khusus server. Simpan SHA-256 teks token dalam bentuk heksadesimal di bu_private.access pada slot 1. Isi admin_id dari UUID akun yang diundang. Jangan menyimpan nilai asli dalam SQL, riwayat Git, atau log. Peran admin hanya aktif untuk akun terverifikasi yang cocok. Mode ini mengabaikan ADMIN_USER_ID dan tidak memerlukan service_role. Midtrans nonaktif di mode ini.
 
 Jalankan `node tests/preview.mjs` untuk pengujian isolasi peran di database sementara. Untuk aktivasi, atur Site URL Supabase ke alamat Preview yang terverifikasi dengan akhiran `/admin?aktivasi=1`. Gunakan tautan Accept invitation dari templat bawaan di browser yang sudah login Vercel. Uji alur tautan cepat dan lambat dengan `node tests/invite.mjs` di server lokal simulasi admin.
+
+## Uji halaman pelanggan
+
+Jalankan `node tests/storefront.mjs` dengan server lokal aktif. Gunakan CHROME dan TEST_URL seperti pada `npm test`. Uji ini mengecek gambar, navigasi, personalisasi demo, keranjang, struk simulasi, tabel harga dan pencarian layanan. Nama usaha di demo hanya digunakan dalam state React pada halaman tersebut.
+
+Gunakan branch review untuk Preview. Push ke main pernah memicu Production otomatis. Jangan merge ke main tanpa persetujuan publikasi.

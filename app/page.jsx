@@ -6,23 +6,43 @@ import {
   Menu,
   X,
   MessageCircle,
+  Phone,
   Play,
   Check,
   Search,
   ChevronRight,
-  Monitor,
-  Smartphone,
-  RotateCcw,
+  PanelsTopLeft,
+  CalendarDays,
+  ReceiptText,
+  Store,
+  FileCheck2,
+  ShieldCheck,
+  CircleDollarSign,
+  ArrowDown,
+  ArrowUp,
+  MapPin,
+  Plus,
+  Minus,
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { wa, money, catalog, plans } from "./data";
-import Demo from "./demo";
 import Order from "./order";
 import Info from "./info";
 import { track, Consent } from "./tracking";
 
-const links = ["Beranda", "Layanan", "Demo", "Harga", "Proses", "FAQ"];
+const links = ["Demo", "Harga", "Layanan", "Proses", "FAQ"];
+const icons = [PanelsTopLeft, CalendarDays, ReceiptText, Store];
+const benefits = [
+  [FileCheck2, "Contoh gratis", "Tanpa kewajiban memesan"],
+  [CircleDollarSign, "DP 50%", "Setelah fitur dan harga disepakati"],
+  [ShieldCheck, "Garansi 30 hari", "Untuk perbaikan bug setelah serah terima"],
+];
+
+function renderIcon(n) {
+  const Icon = icons[n];
+  return <Icon />;
+}
 function Chat({
   text = "saya ingin konsultasi tentang layanan BantuUsaha.",
   children = "WhatsApp",
@@ -42,12 +62,40 @@ function Chat({
 export default function Home() {
   const [menu, M] = useState(false),
     [q, Q] = useState(""),
+    [showAll, setShowAll] = useState(false),
     [cat, C] = useState(""),
-    [pkg, P] = useState(null),
-    [demo, D] = useState(0),
-    [pos, F] = useState(false),
+    [orderKey, resetOrder] = useState(0),
     [data, R] = useState(plans),
-    [i, I] = useState(0);
+    [plan, setPlan] = useState(-1);
+  const results = catalog.filter(
+    ([k, s]) =>
+      (!cat || cat === k) &&
+      (k + " " + s).toLowerCase().includes(q.toLowerCase().trim()),
+  );
+  const selected = data[plan];
+  const inquiry = selected
+    ? "saya mau tanya paket " +
+      selected[0] +
+      " BantuUsaha (" +
+      money(selected[1]) +
+      ")."
+    : "saya mau konsultasi dengan BantuUsaha.";
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e) => {
+      if (
+        e.key === "Escape" ||
+        (e.type === "pointerdown" && !e.target.closest("header"))
+      )
+        M(false);
+    };
+    document.addEventListener("keydown", close);
+    document.addEventListener("pointerdown", close);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("pointerdown", close);
+    };
+  }, [menu]);
   useEffect(() => {
     fetch("/api?public=1")
       .then((r) => r.json())
@@ -81,6 +129,12 @@ export default function Home() {
     });
     m.add("(prefers-reduced-motion:no-preference)", () => {
       if (!sessionStorage.bu) {
+        gsap.from(".playDemo", {
+          y: 12,
+          opacity: 0.5,
+          delay: 0.3,
+          duration: 0.8,
+        });
         gsap.from(".mark", {
           rotateY: 270,
           rotateX: 25,
@@ -96,8 +150,8 @@ export default function Home() {
         sessionStorage.bu = "1";
       }
       gsap.to(".machine", {
-        yPercent: 10,
-        rotate: 2,
+        yPercent: 5,
+        scale: 1.05,
         ease: "none",
         scrollTrigger: {
           trigger: ".hero",
@@ -107,11 +161,11 @@ export default function Home() {
         },
       });
       gsap.utils
-        .toArray("section h2, .step")
+        .toArray("section h2, #Proses .step, .benefits > div")
         .forEach((el) =>
           gsap.from(el, {
             y: 28,
-            opacity: 0.3,
+            opacity: 0.65,
             duration: 0.7,
             scrollTrigger: { trigger: el, start: "top 96%" },
           }),
@@ -137,15 +191,20 @@ export default function Home() {
     };
   }, []);
   function pick(n) {
-    P({ n });
+    resetOrder((key) => key + 1);
+    setPlan(n);
     track("Configure", data[n]?.[0]);
-    setTimeout(() => document.getElementById("atur").scrollIntoView(), 25);
+    requestAnimationFrame(() => {
+      document
+        .querySelector("#atur [role=group]")
+        ?.focus({ preventScroll: true });
+      document.querySelector("#atur .cols")?.scrollIntoView();
+    });
   }
   function test(n) {
-    D(Math.min(n, 2));
-    F(n === 3);
     track("Demo", data[n][0]);
-    location.hash = "Demo";
+    const mode = ["profil", "katalog", "kasir", "kasir"][n];
+    location.href = "/demo?mode=" + mode + (n === 3 ? "&paket=lengkap" : "");
   }
   return (
     <>
@@ -163,23 +222,37 @@ export default function Home() {
           </span>
           BantuUsaha
         </a>
-        <nav className={menu ? "open" : ""}>
+        <nav
+          aria-label="Navigasi utama"
+          id="navigation"
+          className={menu ? "open" : ""}
+        >
           {links.map((t) => (
-            <a key={t} href={"#" + t} onClick={() => M(false)}>
+            <a key={t} href={t === "Demo" ? "/demo" : "#" + t} onClick={() => M(false)}>
               {t}
             </a>
           ))}
         </nav>
-        <button
-          className="small"
-          onClick={() => {
-            M(false);
-            pick(-1);
-          }}
+        <a className="btn small" href="#Harga" onClick={() => M(false)}>
+          <span>Pilih paket</span>
+          <span className="shortPrice">Harga</span> <ArrowUpRight />
+        </a>
+        <a
+          className="float"
+          aria-label={
+            selected ? "WhatsApp untuk " + selected[0] : "Konsultasi WhatsApp"
+          }
+          href={wa(inquiry)}
+          onClick={() => track("Contact")}
         >
-          Pilih paket <ArrowUpRight />
-        </button>
+          <span className="chatIcon">
+            <MessageCircle />
+            <Phone />
+          </span>
+          <span>WhatsApp</span>
+        </a>
         <button
+          aria-controls="navigation"
           aria-label="Menu"
           aria-expanded={menu}
           className="toggle"
@@ -194,146 +267,123 @@ export default function Home() {
           <div className="wrap split">
             <div>
               <div className="eyebrow">
-                <span />
-                Studio digital di Jakarta
+                <MapPin /> Jakarta, Indonesia
               </div>
               <h1>
-                Website dan
+                Website &amp;
                 <br />
                 kasir untuk
                 <br />
                 <em>usaha Anda.</em>
               </h1>
               <p className="lead">
-                Mulai{" "}
+                Website mulai{" "}
                 <strong>{money(Math.min(...data.map((p) => p[1])))}</strong>.
-                Lihat contoh sesuai usaha Anda sebelum memutuskan. Gratis, tanpa
-                kewajiban pesan.
+                Lihat dulu contoh untuk usaha Anda, gratis dan tanpa kewajiban
+                pesan.
               </p>
               <div className="row">
                 <Chat text="saya mau minta contoh gratis BantuUsaha untuk usaha saya.">
                   Minta contoh gratis
                 </Chat>
-                <a className="btn outline" href="#Demo">
+                <a className="btn outline" href="/demo">
                   <Play />
                   Coba demo
                 </a>
               </div>
+              <a className="priceJump" href="#Harga">
+                Lihat semua harga <ArrowDown />
+              </a>
             </div>
             <figure>
               <img
                 className="machine"
-                src="/sela.webp"
-                alt="Contoh website dan kasir kafe fiktif Kopi Sela"
+                fetchPriority="high"
+                src="/kedai.webp"
+                alt="Ilustrasi kasir Kopi Sela di meja kafe"
               />
-              <figcaption>Kopi Sela · Simulasi kasir</figcaption>
+              <button className="playDemo" onClick={() => test(2)}>
+                <span>
+                  <Play fill="currentColor" />
+                </span>
+                <span>
+                  <strong>Coba kasir</strong>
+                  <small>Kopi Sela · Simulasi</small>
+                </span>
+                <ArrowUpRight />
+              </button>
             </figure>
           </div>
         </div>
-        <section id="Layanan">
-          <div className="wrap">
-            <label>01 / Layanan</label>
-            <h2>Apa yang Anda butuhkan?</h2>
-            <p>
-              Ingin menampilkan menu, menerima reservasi, atau mencatat
-              penjualan? Pilih sesuai kegiatan usaha Anda.
-            </p>
-            <div className="row">
-              <div className="search">
-                <Search />
-                <input
-                  aria-label="Cari layanan"
-                  placeholder="Cari layanan, misalnya laundry"
-                  value={q}
-                  onChange={(e) => Q(e.target.value)}
-                />
+        <div className="wrap benefits">
+          {benefits.map(([Icon, title, detail]) => (
+            <div key={title}>
+              <Icon />
+              <div>
+                <strong>{title}</strong>
+                <span>{detail}</span>
               </div>
-              <select
-                aria-label="Kategori"
-                value={cat}
-                onChange={(e) => C(e.target.value)}
-              >
-                <option value="">Semua kategori</option>
-                {catalog.map(([k]) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
             </div>
-            <div className="catalog">
-              {catalog
-                .filter(
-                  ([k, s]) =>
-                    (!cat || cat === k) &&
-                    (k + s).toLowerCase().includes(q.toLowerCase()),
-                )
-                .map(([k, s]) => (
-                  <details key={k}>
-                    <summary>{k}</summary>
-                    <p>{s}</p>
-                    <Chat
-                      text={"saya mau tanya layanan " + k + " di BantuUsaha."}
-                    >
-                      Tanya estimasi
-                    </Chat>
-                  </details>
-                ))}
-            </div>
-            <p>
-              Website mulai {money(Math.min(...data.map((p) => p[1])))}. Harga
-              di luar empat paket disepakati setelah konsultasi.
-            </p>
-            <button onClick={() => pick(-1)}>
-              Bantu pilih paket <ArrowRight />
-            </button>
-          </div>
-        </section>
+          ))}
+        </div>
         <section id="Demo" className="grey">
           <div className="wrap">
-            <label>02 / Demo interaktif</label>
-            <h2>Coba sendiri.</h2>
+            <label>01 / Demo khusus</label>
+            <h2>Coba di halaman demo.</h2>
             <p>
-              Kopi Sela adalah usaha fiktif. Semua pesanan dan pembayaran di
-              sini hanya simulasi.
+              Demo kami pindah ke halaman khusus supaya bisa dicoba full layar
+              seperti aplikasi beneran, lengkap dengan panduan langkahnya.
+              Kopi Sela adalah kafe fiktif, semua pesanan hanya simulasi.
             </p>
-            <div className="row">
-              {["Profil", "Katalog & Booking", "Kasir"].map((t, n) => (
-                <button
-                  className={demo === n ? "" : "outline"}
-                  key={n}
-                  onClick={() => test(n)}
-                >
-                  {t}
-                </button>
-              ))}
+            <div className="demo-cards">
+              <a href="/demo?mode=kasir">
+                <small>Paket Rp1.750.000</small>
+                <b>Coba demo kasir</b>
+                <span>Ketuk minuman, lihat total, bayar simulasi, struk langsung jadi.</span>
+                <strong>Buka demo kasir <ArrowRight /></strong>
+              </a>
+              <a href="/demo?mode=profil">
+                <small>Paket Rp500.000</small>
+                <b>Contoh website usaha</b>
+                <span>Menu, foto, lokasi, dan jam buka yang mengarah ke WhatsApp Anda.</span>
+                <strong>Buka contoh website <ArrowRight /></strong>
+              </a>
+              <a href="/demo?mode=katalog">
+                <small>Paket Rp1.000.000</small>
+                <b>Katalog &amp; booking</b>
+                <span>Pelanggan pilih menu sendiri, pesanan masuk ke WhatsApp Anda.</span>
+                <strong>Buka demo katalog <ArrowRight /></strong>
+              </a>
             </div>
-            <Demo key={demo} mode={demo} full={pos} setFull={F} />
-            <button onClick={() => pick(demo === 2 && pos ? 3 : demo)}>
-              Sesuaikan paket ini <ArrowRight />
-            </button>
+            <a className="btn" href="/demo">
+              <Play /> Buka semua demo
+            </a>
           </div>
         </section>
         <section id="Harga">
           <div className="wrap">
-            <label>03 / Paket dan harga</label>
-            <h2>Biaya sejak awal.</h2>
+            <label>02 / Paket dan harga</label>
+            <h2>Harga dan isi paket.</h2>
             <p>
               Harga tetap untuk fitur yang tercantum. Domain, hosting, kode
               sumber, dan tambahan fitur dibahas terpisah.
             </p>
-            <div
-              className="cards"
-              onScroll={(e) =>
-                I(
-                  Math.round(
-                    e.target.scrollLeft /
-                      (e.target.firstChild.offsetWidth + 14),
-                  ),
-                )
-              }
-            >
+            <div className="priceIndex">
+              {data.map(([name, price], n) => (
+                <a href={"#paket-" + n} key={n}>
+                  <span>{name}</span>
+                  <b>{money(price)}</b>
+                  <ChevronRight />
+                </a>
+              ))}
+            </div>
+            <div className="cards">
               {data.map(([k, v, time, s, list], n) => (
-                <article key={n}>
-                  <small>0{n + 1}</small>
+                <article key={n} id={"paket-" + n}>
+                  <div className="cardTop">
+                    {renderIcon(n)}
+                    <small>0{n + 1}</small>
+                  </div>
                   <h3>{k}</h3>
                   <p>{s}</p>
                   <b className="price">{money(v)}</b>DP 50% · {money(v / 2)}
@@ -350,46 +400,150 @@ export default function Home() {
                       </p>
                     ))}
                   </details>
-                  <button onClick={() => pick(n)}>Pilih paket</button>
-                  <button className="outline" onClick={() => test(n)}>
-                    Coba demo
-                  </button>
                   <Chat
-                    cls="plain"
-                    text={"saya mau tanya paket " + k + " BantuUsaha."}
+                    text={
+                      "saya mau tanya paket " +
+                      k +
+                      " BantuUsaha (" +
+                      money(v) +
+                      ")."
+                    }
                   >
                     Tanya via WhatsApp
                   </Chat>
+                  <button className="outline" onClick={() => test(n)}>
+                    Coba demo
+                  </button>
+                  <button className="plain" onClick={() => pick(n)}>
+                    Sesuaikan paket
+                  </button>
                 </article>
               ))}
             </div>
-            <div className="dots">
-              0{i + 1} / 04 · Geser untuk melihat paket
-            </div>
-            <details>
+            <details className="compare">
               <summary>Bandingkan empat paket</summary>
-              {data.map(([k, v, t, s, l], n) => (
-                <div className="step" key={k}>
-                  <strong>
-                    {k} · {money(v)}
-                  </strong>
-                  <p>
-                    {s}. {t} hari, {2 + n} revisi. {l.split("|").join(". ")}.
-                  </p>
-                </div>
-              ))}
+              <div
+                className="tableScroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Perbandingan paket"
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Paket</th>
+                      <th scope="col">Harga</th>
+                      <th scope="col">DP 50%</th>
+                      <th scope="col">Hari kalender</th>
+                      <th scope="col">Revisi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.map(([k, v, t], n) => (
+                      <tr key={k}>
+                        <th scope="row">
+                          <a href={"#paket-" + n}>{k}</a>
+                        </th>
+                        <td>{money(v)}</td>
+                        <td>{money(v / 2)}</td>
+                        <td>{t}</td>
+                        <td>{n + 2} kali</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </details>
+          </div>
+        </section>
+        <section id="Layanan">
+          <div className="wrap">
+            <label>03 / Layanan lain</label>
+            <h2>Punya kebutuhan lain?</h2>
+            <p>
+              Dari sistem laundry sampai website sekolah, cari layanan yang
+              sesuai dengan usaha Anda.
+            </p>
+            <div className="row">
+              <div className="search">
+                <Search />
+                <input
+                  aria-label="Cari layanan"
+                  placeholder="Cari layanan, misalnya laundry"
+                  type="search"
+                  value={q}
+                  onChange={(e) => Q(e.target.value)}
+                />
+              </div>
+              <select
+                aria-label="Kategori"
+                value={cat}
+                onChange={(e) => C(e.target.value)}
+              >
+                <option value="">Semua kategori</option>
+                {catalog.map(([k]) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </div>
+            <div className="catalog">
+              {(showAll || q || cat ? results : results.slice(0, 4)).map(
+                ([k, s]) => (
+                  <details key={k}>
+                    <summary>{k}</summary>
+                    <p>{s}</p>
+                    <Chat
+                      text={"saya mau tanya layanan " + k + " di BantuUsaha."}
+                    >
+                      Tanya estimasi
+                    </Chat>
+                  </details>
+                ),
+              )}
+            </div>
+            {!results.length && (
+              <p role="status">
+                Layanan belum ditemukan. Coba kata lain atau{" "}
+                <a
+                  href={wa(
+                    "saya ingin membahas kebutuhan khusus untuk usaha saya.",
+                  )}
+                >
+                  <u>ceritakan kebutuhan Anda</u>
+                </a>
+                .
+              </p>
+            )}
+            {!cat && !q && (
+              <button
+                className="plain more"
+                aria-expanded={showAll}
+                onClick={() => setShowAll(!showAll)}
+              >
+                {showAll ? <Minus /> : <Plus />}
+                {showAll
+                  ? "Tampilkan lebih sedikit"
+                  : "Lihat semua layanan (" + catalog.length + ")"}
+              </button>
+            )}
+            <p>
+              Website mulai {money(Math.min(...data.map((p) => p[1])))}. Harga
+              di luar empat paket disepakati setelah konsultasi.
+            </p>
+            <button onClick={() => pick(-1)}>
+              Bantu pilih paket <ArrowRight />
+            </button>
           </div>
         </section>
         <section className="dark" id="atur">
           <div className="wrap">
             <label>04 / Rancang pesanan</label>
-            <h2>Pilih sesuai kebutuhan.</h2>
-            <Order
-              key={JSON.stringify(pkg)}
-              initial={pkg?.n ?? -1}
-              data={data}
-            />
+            <h2>Rancang pesanan Anda.</h2>
+            <p>
+              Isi sesuai kebutuhan untuk membuat ringkasan. Anda bisa langsung
+              bertanya lewat WhatsApp tanpa mengisi formulir.
+            </p>
+            <Order key={orderKey} plan={plan} setPlan={setPlan} data={data} />
           </div>
         </section>
         <Info />
@@ -397,20 +551,25 @@ export default function Home() {
       </main>
       <footer className="dark">
         <div className="wrap">
-          <h2>Mulai dari contoh gratis.</h2>
-          <Chat>Hubungi lewat WhatsApp</Chat>
-          <p>BantuUsaha · Jakarta · 0882-1074-1644</p>
+          <h2>
+            Mulai dari <em>contoh gratis.</em>
+          </h2>
+          <p>
+            Ceritakan usaha Anda dan apa yang ingin Anda tampilkan. Anda bebas
+            memutuskan setelah melihat contohnya.
+          </p>
+          <Chat text="saya mau minta contoh gratis BantuUsaha untuk usaha saya.">
+            Minta contoh via WhatsApp
+          </Chat>
+          <div className="footline">
+            <span>BantuUsaha · Jakarta</span>
+            <a href={wa(inquiry)}>0882-1074-1644</a>
+            <a href="#Beranda" aria-label="Kembali ke atas">
+              <ArrowUp />
+            </a>
+          </div>
         </div>
       </footer>
-      <a
-        className="float"
-        aria-label="Konsultasi WhatsApp"
-        href={wa("saya mau konsultasi dengan BantuUsaha.")}
-        onClick={() => track("Contact")}
-      >
-        <MessageCircle />
-        WhatsApp
-      </a>
     </>
   );
 }

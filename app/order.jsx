@@ -2,10 +2,9 @@ import { useState, useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { money, wa } from "./data";
 import { track } from "./tracking";
-export default function Order({ data, initial }) {
+export default function Order({ data, plan, setPlan }) {
   const [page, G] = useState(0),
     [business, B] = useState(""),
-    [plan, P] = useState(initial),
     [extras, E] = useState([]),
     [style, S] = useState("Diskusi dulu"),
     [domain, D] = useState("Diskusi dulu"),
@@ -31,14 +30,17 @@ export default function Order({ data, initial }) {
       );
   }, [page]);
   function choose(i) {
-    P(i);
+    setPlan(i);
     if (i === 3) E(extras.filter((s) => s !== "Keanggotaan"));
   }
   function go(n) {
     G(n);
     T("");
     X("");
-    document.querySelector("#atur").scrollIntoView();
+    requestAnimationFrame(() => {
+      box.current?.focus({ preventScroll: true });
+      box.current?.closest(".cols")?.scrollIntoView({ block: "start" });
+    });
   }
   async function save() {
     L(true);
@@ -81,10 +83,16 @@ export default function Order({ data, initial }) {
         )}
         <p>Tambahan, domain dan hosting di luar harga paket.</p>
       </div>
-      <div ref={box} className="stack">
+      <div
+        ref={box}
+        className="stack"
+        tabIndex={-1}
+        role="group"
+        aria-labelledby="orderTitle"
+      >
         <small>Langkah {page + 1} / 6</small>
         <progress max="6" value={page + 1} />
-        <h3>
+        <h3 id="orderTitle">
           {
             [
               "Apa jenis usaha Anda?",
@@ -99,6 +107,7 @@ export default function Order({ data, initial }) {
         {page === 0 && (
           <>
             <input
+              aria-label="Jenis usaha (opsional)"
               maxLength={60}
               value={business}
               onChange={(e) => B(e.target.value)}
@@ -115,6 +124,7 @@ export default function Order({ data, initial }) {
               "Menghubungkan dapur atau dua cabang",
             ].map((s, i) => (
               <button
+                aria-pressed={plan === i}
                 className={plan === i ? "" : "outline"}
                 key={s}
                 onClick={() => {
@@ -130,6 +140,7 @@ export default function Order({ data, initial }) {
         {page === 1 &&
           data.map(([k, v], i) => (
             <button
+              aria-pressed={plan === i}
               className={plan === i ? "" : "outline"}
               key={k}
               onClick={() => choose(i)}
@@ -176,6 +187,7 @@ export default function Order({ data, initial }) {
             (s) => (
               <button
                 key={s}
+                aria-pressed={style === s}
                 className={style === s ? "" : "outline"}
                 onClick={() => S(s)}
               >
@@ -193,6 +205,7 @@ export default function Order({ data, initial }) {
             ].map((s) => (
               <button
                 key={s}
+                aria-pressed={domain === s}
                 className={domain === s ? "" : "outline"}
                 onClick={() => D(s)}
               >
