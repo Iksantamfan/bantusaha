@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -47,8 +47,8 @@ const modes = [
     label: "Kasir",
     price: "Rp1.750.000",
     result: "Catat penjualan di HP atau tablet, total dan kembalian terhitung sendiri.",
-    head: "Ini kasir di HP atau tablet Anda. Ketuk minuman, lihat totalnya, lalu bayar simulasi. Tidak ada uang beneran yang berpindah.",
-    steps: ["Ketuk satu minuman", "Pilih cara bayar", "Ketuk Bayar simulasi, lihat struknya"],
+    head: "Ini ContohPosKasir, kasir di HP atau tablet Anda. Masuk PIN Kasir 1111, ketuk menu, lalu bayar. Tidak ada uang beneran yang berpindah.",
+    steps: ["Masuk PIN Kasir 1111", "Ketuk satu menu, masuk keranjang", "Bayar, lihat struknya"],
   },
 ];
 
@@ -92,12 +92,25 @@ export default function DemoPage() {
   const [receipt, setReceipt] = useState(null);
   const [slot, setSlot] = useState("");
   const [booked, setBooked] = useState("");
+  const [kasirDone, setKasirDone] = useState([false, false, false]);
+  const kasirFrame = useRef(null);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
     const m = q.get("mode");
     if (modes.some((x) => x.id === m)) setMode(m);
     if (q.get("paket") === "lengkap") setFull(true);
+  }, []);
+
+  useEffect(() => {
+    function onMessage(e) {
+      if (e.origin !== location.origin) return;
+      if (e.data?.type !== "bantusaha-demo-kasir") return;
+      if (Array.isArray(e.data.done) && e.data.done.length === 3)
+        setKasirDone(e.data.done.map(Boolean));
+    }
+    addEventListener("message", onMessage);
+    return () => removeEventListener("message", onMessage);
   }, []);
 
   const current = modes.find((m) => m.id === mode);
@@ -107,8 +120,8 @@ export default function DemoPage() {
   const done = useMemo(() => {
     if (mode === "profil") return [seen.menu, seen.galeri, seen.kontak];
     if (mode === "katalog") return [count > 0 || !!receipt, adjusted, !!receipt];
-    return [count > 0 || !!receipt, !!method, !!receipt];
-  }, [mode, seen, count, adjusted, receipt, method]);
+    return kasirDone;
+  }, [mode, seen, count, adjusted, receipt, kasirDone]);
 
   function reset(nextMode) {
     setCart({});
@@ -121,7 +134,16 @@ export default function DemoPage() {
     setTab("menu");
     setPicked(null);
     setSeen({ menu: false, galeri: false, kontak: false });
-    if (nextMode) setMode(nextMode);
+    if (nextMode) {
+      if (nextMode === "kasir") setKasirDone([false, false, false]);
+      setMode(nextMode);
+    } else if (mode === "kasir") {
+      setKasirDone([false, false, false]);
+      kasirFrame.current?.contentWindow?.postMessage(
+        { type: "bantusaha-demo-kasir-reset" },
+        location.origin,
+      );
+    }
   }
   function change(i, n) {
     if ((cart[i] || 0) > 0) setAdjusted(true);
@@ -247,23 +269,45 @@ export default function DemoPage() {
             </div>
           )}
 
-          {mode !== "profil" && (
+          {mode === "kasir" && (
             <>
-              {mode === "kasir" && (
-                <div className="tier-row">
-                  <button className={!full ? "active" : ""} onClick={() => setFull(false)}>
-                    <b>Profesional · Rp1,75jt</b>
-                    <small>Kasir satu cabang, struk, laporan penjualan</small>
-                  </button>
-                  <button className={full ? "active" : ""} onClick={() => setFull(true)}>
-                    <b>Lengkap · Rp2,5jt</b>
-                    <small>Semua fitur Profesional, layar dapur, 2 cabang</small>
-                  </button>
-                </div>
-              )}
+              <div className="tier-row">
+                <button className={!full ? "active" : ""} onClick={() => setFull(false)}>
+                  <b>Profesional · Rp1,75jt</b>
+                  <small>Kasir satu cabang, struk, laporan penjualan</small>
+                </button>
+                <button className={full ? "active" : ""} onClick={() => setFull(true)}>
+                  <b>Lengkap · Rp2,5jt</b>
+                  <small>Semua fitur Profesional, layar dapur, 2 cabang</small>
+                </button>
+              </div>
               <p className="demo-hint">
-                {mode === "kasir" ? "Ketuk minuman untuk menambah ke pesanan." : "Ketuk tombol tambah, lalu atur jumlahnya."}
+                Demo kasir ContohPosKasir. PIN Kasir 1111, PIN Admin 1234 untuk lihat laporan dan kelola menu.
               </p>
+              <iframe
+                ref={kasirFrame}
+                className="demo-kasir-frame"
+                src="/demo-kasir.html"
+                title="Demo kasir ContohPosKasir"
+              />
+              <p className="demo-hint">
+                Sempit di layar Anda?{" "}
+                <a href="/demo-kasir.html" target="_blank" rel="noreferrer">
+                  Buka demo kasir full layar
+                </a>
+                .
+              </p>
+              {full && (
+                <p className="demo-note">
+                  Versi Lengkap Rp2.500.000: semua fitur demo ini, ditambah layar dapur dan 2 cabang.
+                </p>
+              )}
+            </>
+          )}
+
+          {mode === "katalog" && (
+            <>
+              <p className="demo-hint">Ketuk tombol tambah, lalu atur jumlahnya.</p>
               <div className="product-grid">
                 {drinks.map((d, i) => (
                   <article key={d.name} className="product">
@@ -357,7 +401,7 @@ export default function DemoPage() {
         </section>
       </main>
 
-      {mode !== "profil" && (
+      {mode === "katalog" && (
         <div className="demo-sticky">
           <div>
             <b>{count} item · {money(total)}</b>

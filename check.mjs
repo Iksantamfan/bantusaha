@@ -55,12 +55,25 @@ for (const width of [390, 1440, 320]) {
   await p.locator("#atur .stack > button").first().click();
   await checkMessage(p.locator("header .float"), p.locator("article").first());
   await p.locator(".hero .outline").click();
-  await p.getByText("Ini kasir di HP atau tablet Anda").waitFor();
+  await p.getByText("Ini ContohPosKasir").waitFor();
   await noOverflow();
-  await p.getByRole("button", { name: "Tambah Latte", exact: true }).click();
-  await click("Tunai");
-  await click("Bayar simulasi");
-  await p.getByText("Struk simulasi").waitFor();
+  const kasir = p.frameLocator(".demo-kasir-frame");
+  await kasir.getByText("PIN Demo:").waitFor();
+  for (let i = 0; i < 4; i++)
+    await kasir.locator('#login-keypad [data-key="1"]').click();
+  await kasir.locator(".menu-card").first().waitFor();
+  await kasir.locator(".menu-card").first().click();
+  if (width <= 700)
+    await kasir.locator("#mobile-cart-bar").evaluate((el) => el.click());
+  await kasir.locator("#checkout-btn").evaluate((el) => el.click());
+  await kasir.locator("#confirm-cash-pay").waitFor();
+  const cash = kasir.locator("#cash-received-input");
+  await cash.fill("500000");
+  await kasir.locator("#confirm-cash-pay").evaluate((el) => el.click());
+  await kasir.getByText("Struk Pelanggan").waitFor();
+  await p.waitForFunction(
+    () => document.querySelectorAll(".demo-steps li.done").length === 3,
+  );
   await p.getByRole("tab", { name: /Katalog/ }).click();
   await p.getByRole("button", { name: "Tambah Latte", exact: true }).click();
   await p.getByRole("button", { name: "Tambah satu Latte", exact: true }).click();
