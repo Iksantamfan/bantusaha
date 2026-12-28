@@ -27,6 +27,37 @@ for (const width of [390, 1440, 320]) {
   const click = async (t) =>
     p.getByRole("button", { name: t, exact: true }).first().click();
   await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.locator("header .small").click();
+  assert.equal(new URL(p.url()).hash, "#Harga");
+  const index = p.locator(".priceIndex a");
+  assert.equal(await index.count(), 4);
+  if (width <= 650) {
+    assert(await index.last().isVisible());
+    await index.last().click();
+    assert.equal(new URL(p.url()).hash, "#paket-3");
+  }
+  const checkMessage = async (locator, card) => {
+    const link = new URL(await locator.getAttribute("href"));
+    assert.equal(link.origin + link.pathname, "https://wa.me/6288210741644");
+    for (const part of ["h3", ".price"])
+      assert(
+        link.searchParams
+          .get("text")
+          .includes(await card.locator(part).innerText()),
+      );
+  };
+  for (const card of await p.locator("article").all()) {
+    await checkMessage(card.locator("a.btn"), card);
+    await card.getByText("Sesuaikan paket").click();
+    await checkMessage(p.locator("header .float"), card);
+  }
+  await click("Lihat paket");
+  await p.locator("#atur .stack > button").first().click();
+  await checkMessage(p.locator("header .float"), p.locator("article").first());
+  await p.locator(".hero .outline").click();
+  assert(await p.locator(".stage").isVisible());
+  await click("Panduan");
+  await click("Lewati");
   await click("Kasir");
   await p.locator(".tiles button").first().click();
   await click("Bayar simulasi");
@@ -40,7 +71,7 @@ for (const width of [390, 1440, 320]) {
   await p.locator(".tiles button").first().click();
   await click("Kirim pesanan simulasi");
   await noOverflow();
-  await p.locator("article button").first().click();
+  await p.locator("article").first().getByText("Sesuaikan paket").click();
   await click("Lihat paket");
   for (let i = 0; i < 3; i++)
     await p

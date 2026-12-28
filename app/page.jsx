@@ -6,6 +6,7 @@ import {
   Menu,
   X,
   MessageCircle,
+  Phone,
   Play,
   Check,
   Search,
@@ -43,11 +44,19 @@ export default function Home() {
   const [menu, M] = useState(false),
     [q, Q] = useState(""),
     [cat, C] = useState(""),
-    [pkg, P] = useState(null),
+    [orderKey, resetOrder] = useState(0),
     [demo, D] = useState(0),
     [pos, F] = useState(false),
     [data, R] = useState(plans),
-    [i, I] = useState(0);
+    [plan, setPlan] = useState(-1);
+  const selected = data[plan];
+  const inquiry = selected
+    ? "saya mau tanya paket " +
+      selected[0] +
+      " BantuUsaha (" +
+      money(selected[1]) +
+      ")."
+    : "saya mau konsultasi dengan BantuUsaha.";
   useEffect(() => {
     fetch("/api?public=1")
       .then((r) => r.json())
@@ -106,16 +115,14 @@ export default function Home() {
           scrub: true,
         },
       });
-      gsap.utils
-        .toArray("section h2, .step")
-        .forEach((el) =>
-          gsap.from(el, {
-            y: 28,
-            opacity: 0.3,
-            duration: 0.7,
-            scrollTrigger: { trigger: el, start: "top 96%" },
-          }),
-        );
+      gsap.utils.toArray("section h2, .step").forEach((el) =>
+        gsap.from(el, {
+          y: 28,
+          opacity: 0.3,
+          duration: 0.7,
+          scrollTrigger: { trigger: el, start: "top 96%" },
+        }),
+      );
       gsap.to(".progress", {
         scaleX: 1,
         ease: "none",
@@ -137,7 +144,8 @@ export default function Home() {
     };
   }, []);
   function pick(n) {
-    P({ n });
+    resetOrder((key) => key + 1);
+    setPlan(n);
     track("Configure", data[n]?.[0]);
     setTimeout(() => document.getElementById("atur").scrollIntoView(), 25);
   }
@@ -145,7 +153,7 @@ export default function Home() {
     D(Math.min(n, 2));
     F(n === 3);
     track("Demo", data[n][0]);
-    location.hash = "Demo";
+    document.getElementById("Demo").scrollIntoView();
   }
   return (
     <>
@@ -170,15 +178,24 @@ export default function Home() {
             </a>
           ))}
         </nav>
-        <button
-          className="small"
-          onClick={() => {
-            M(false);
-            pick(-1);
-          }}
+        <a className="btn small" href="#Harga" onClick={() => M(false)}>
+          <span>Pilih paket</span>
+          <span className="shortPrice">Harga</span> <ArrowUpRight />
+        </a>
+        <a
+          className="float"
+          aria-label={
+            selected ? "WhatsApp untuk " + selected[0] : "Konsultasi WhatsApp"
+          }
+          href={wa(inquiry)}
+          onClick={() => track("Contact")}
         >
-          Pilih paket <ArrowUpRight />
-        </button>
+          <span className="chatIcon">
+            <MessageCircle />
+            <Phone />
+          </span>
+          <span>WhatsApp</span>
+        </a>
         <button
           aria-label="Menu"
           aria-expanded={menu}
@@ -292,14 +309,15 @@ export default function Home() {
             <label>02 / Demo interaktif</label>
             <h2>Coba sendiri.</h2>
             <p>
-              Kopi Sela adalah usaha fiktif. Semua pesanan dan pembayaran di
-              sini hanya simulasi.
+              Kopi Sela adalah kafe fiktif. Pesanan dan pembayaran hanya
+              simulasi.
             </p>
             <div className="row">
               {["Profil", "Katalog & Booking", "Kasir"].map((t, n) => (
                 <button
                   className={demo === n ? "" : "outline"}
                   key={n}
+                  aria-pressed={demo === n}
                   onClick={() => test(n)}
                 >
                   {t}
@@ -315,24 +333,23 @@ export default function Home() {
         <section id="Harga">
           <div className="wrap">
             <label>03 / Paket dan harga</label>
-            <h2>Biaya sejak awal.</h2>
+            <h2>Pilih paket Anda.</h2>
             <p>
               Harga tetap untuk fitur yang tercantum. Domain, hosting, kode
               sumber, dan tambahan fitur dibahas terpisah.
             </p>
-            <div
-              className="cards"
-              onScroll={(e) =>
-                I(
-                  Math.round(
-                    e.target.scrollLeft /
-                      (e.target.firstChild.offsetWidth + 14),
-                  ),
-                )
-              }
-            >
+            <div className="priceIndex">
+              {data.map(([name, price], n) => (
+                <a href={"#paket-" + n} key={n}>
+                  <span>{name}</span>
+                  <b>{money(price)}</b>
+                  <ChevronRight />
+                </a>
+              ))}
+            </div>
+            <div className="cards">
               {data.map(([k, v, time, s, list], n) => (
-                <article key={n}>
+                <article key={n} id={"paket-" + n}>
                   <small>0{n + 1}</small>
                   <h3>{k}</h3>
                   <p>{s}</p>
@@ -350,21 +367,25 @@ export default function Home() {
                       </p>
                     ))}
                   </details>
-                  <button onClick={() => pick(n)}>Pilih paket</button>
-                  <button className="outline" onClick={() => test(n)}>
-                    Coba demo
-                  </button>
                   <Chat
-                    cls="plain"
-                    text={"saya mau tanya paket " + k + " BantuUsaha."}
+                    text={
+                      "saya mau tanya paket " +
+                      k +
+                      " BantuUsaha (" +
+                      money(v) +
+                      ")."
+                    }
                   >
                     Tanya via WhatsApp
                   </Chat>
+                  <button className="outline" onClick={() => test(n)}>
+                    Coba demo
+                  </button>
+                  <button className="plain" onClick={() => pick(n)}>
+                    Sesuaikan paket
+                  </button>
                 </article>
               ))}
-            </div>
-            <div className="dots">
-              0{i + 1} / 04 · Geser untuk melihat paket
             </div>
             <details>
               <summary>Bandingkan empat paket</summary>
@@ -385,11 +406,7 @@ export default function Home() {
           <div className="wrap">
             <label>04 / Rancang pesanan</label>
             <h2>Pilih sesuai kebutuhan.</h2>
-            <Order
-              key={JSON.stringify(pkg)}
-              initial={pkg?.n ?? -1}
-              data={data}
-            />
+            <Order key={orderKey} plan={plan} setPlan={setPlan} data={data} />
           </div>
         </section>
         <Info />
@@ -398,19 +415,10 @@ export default function Home() {
       <footer className="dark">
         <div className="wrap">
           <h2>Mulai dari contoh gratis.</h2>
-          <Chat>Hubungi lewat WhatsApp</Chat>
+          <Chat text={inquiry}>Hubungi lewat WhatsApp</Chat>
           <p>BantuUsaha · Jakarta · 0882-1074-1644</p>
         </div>
       </footer>
-      <a
-        className="float"
-        aria-label="Konsultasi WhatsApp"
-        href={wa("saya mau konsultasi dengan BantuUsaha.")}
-        onClick={() => track("Contact")}
-      >
-        <MessageCircle />
-        WhatsApp
-      </a>
     </>
   );
 }

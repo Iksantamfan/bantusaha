@@ -2,10 +2,9 @@ import { useState, useRef, useEffect } from "react";
 import { gsap } from "gsap";
 import { money, wa } from "./data";
 import { track } from "./tracking";
-export default function Order({ data, initial }) {
+export default function Order({ data, plan, setPlan }) {
   const [page, G] = useState(0),
     [business, B] = useState(""),
-    [plan, P] = useState(initial),
     [extras, E] = useState([]),
     [style, S] = useState("Diskusi dulu"),
     [domain, D] = useState("Diskusi dulu"),
@@ -31,7 +30,7 @@ export default function Order({ data, initial }) {
       );
   }, [page]);
   function choose(i) {
-    P(i);
+    setPlan(i);
     if (i === 3) E(extras.filter((s) => s !== "Keanggotaan"));
   }
   function go(n) {

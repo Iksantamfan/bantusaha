@@ -78,3 +78,9 @@ Preview yang diuji https://bantusaha-78lfa8u4k-iksan-s-projects.vercel.app. Akti
 Satu permintaan internal Website Profil dari formulir Preview tersimpan di Supabase dan tampil di dashboard. ID dan penanda cocok, harga Rp500.000, status Permintaan, pembayaran Rp0. Sesuai izin Iksan, hanya satu baris uji tersebut dihapus. Pengecekan ulang menemukan nol baris yang cocok dan dashboard menampilkan nol permintaan.
 
 Tidak ada pesan WhatsApp atau pembayaran yang dikirim. Tunggu keputusan Iksan sebelum produksi, pemasangan domain, aktivasi Midtrans, iklan atau biaya apa pun.
+
+## Review UX, 28 Desember 2026
+
+Penting untuk deployment berikutnya. Push dokumentasi ffc7340 ke main memicu deployment Production otomatis di Vercel tanpa persetujuan produksi. Periksa status Vercel terkini sebelum melakukan perubahan. Gunakan branch review untuk Preview. Jangan merge atau push main tanpa persetujuan produksi.
+
+Header tetap menyediakan WhatsApp sesuai pilihan di formulir. Pilih paket membuka harga. Di HP, daftar ringkas mengarah ke empat kartu vertikal. Setiap kartu menyediakan chat langsung, demo dan formulir opsional. Panduan demo dapat dibuka sesuai kebutuhan. Uji lokal menggunakan Chromium dengan ukuran layar simulasi, belum Safari fisik.

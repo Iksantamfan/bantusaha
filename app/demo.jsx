@@ -47,7 +47,7 @@ export default function Demo({ mode, full, setFull }) {
   const drinks = [...base, ...extra.map((x) => x.name)],
     prices = [...rates, ...extra.map((x) => x.price)];
   const [wide, W] = useState(false),
-    [tip, T] = useState(0),
+    [tip, T] = useState(3),
     [tab, B] = useState(0),
     [q, Q] = useState(""),
     [filter, F] = useState(""),
@@ -94,7 +94,7 @@ export default function Demo({ mode, full, setFull }) {
   const current = steps[mode];
   return (
     <>
-      <div className="row">
+      <div className="row demoTools">
         <button className={wide ? "outline" : ""} onClick={() => W(false)}>
           <Smartphone />
           HP
@@ -106,7 +106,7 @@ export default function Demo({ mode, full, setFull }) {
         <button
           className="outline"
           onClick={() => {
-            T(0);
+            T(3);
             B(0);
             Q("");
             F("");
@@ -128,8 +128,15 @@ export default function Demo({ mode, full, setFull }) {
           <RotateCcw />
           Reset
         </button>
+        <button
+          className="plain"
+          aria-expanded={tip < 3}
+          onClick={() => T(tip < 3 ? 3 : 0)}
+        >
+          Panduan
+        </button>
       </div>
-      {tip < 3 ? (
+      {tip < 3 && (
         <div className="note">
           {tip + 1}/3 · {current[tip]}
           <div className="row">
@@ -141,10 +148,6 @@ export default function Demo({ mode, full, setFull }) {
             </button>
           </div>
         </div>
-      ) : (
-        <button className="outline" onClick={() => T(0)}>
-          Buka panduan
-        </button>
       )}
       {wide && <p>Geser mendatar di area demo jika layar sempit.</p>}
       <div className="stage">
