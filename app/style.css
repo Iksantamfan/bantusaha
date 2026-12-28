@@ -2025,3 +2025,24 @@ body.onlight header .brand-logo { filter: none; }
   header .brand-logo { height: 26px; }
   .demo-logo { height: 25px; }
 }
+
+/* Tombol Pilih paket header satu baris, 28 Des 2026 */
+header .small { white-space: nowrap; flex-shrink: 0; }
+header .brand { min-width: 0; flex-shrink: 1; }
+header .brand-logo { max-width: 100%; }
+@media (max-width: 650px) {
+  header { padding: 7px 8px 7px 14px; gap: 6px; }
+  header .brand-logo { height: 21px; }
+  header .small { padding-inline: 12px; font-size: 12.5px; gap: 3px; }
+  header .small svg { width: 14px; height: 14px; }
+  header .float { flex-shrink: 0; }
+  header .toggle { flex-shrink: 0; padding-inline: 10px; }
+}
+
+/* Logo header lebih kecil dan proporsional, 28 Des 2026 */
+header .brand-logo { height: 26px; }
+.demo-logo { height: 22px; }
+@media (max-width: 650px) {
+  header .brand-logo { height: 18px; }
+  .demo-logo { height: 19px; }
+}
