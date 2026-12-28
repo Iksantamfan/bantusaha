@@ -30,6 +30,7 @@ import { wa, money, catalog, plans } from "./data";
 import Order from "./order";
 import Info from "./info";
 import { track, Consent } from "./tracking";
+import DemoWidget from "./demo-widget";
 
 const links = ["Demo", "Harga", "Layanan", "Proses", "FAQ"];
 const icons = [PanelsTopLeft, CalendarDays, ReceiptText, Store];
@@ -66,7 +67,9 @@ export default function Home() {
     [cat, C] = useState(""),
     [orderKey, resetOrder] = useState(0),
     [data, R] = useState(plans),
-    [plan, setPlan] = useState(-1);
+    [plan, setPlan] = useState(-1),
+    [demoMode, setDemoMode] = useState("kasir"),
+    [demoFull, setDemoFull] = useState(false);
   const results = catalog.filter(
     ([k, s]) =>
       (!cat || cat === k) &&
@@ -203,8 +206,9 @@ export default function Home() {
   }
   function test(n) {
     track("Demo", data[n][0]);
-    const mode = ["profil", "katalog", "kasir", "kasir"][n];
-    location.href = "/demo?mode=" + mode + (n === 3 ? "&paket=lengkap" : "");
+    setDemoMode(["profil", "katalog", "kasir", "kasir"][n]);
+    setDemoFull(n === 3);
+    document.querySelector("#Demo")?.scrollIntoView({ behavior: "smooth" });
   }
   return (
     <>
@@ -228,7 +232,7 @@ export default function Home() {
           className={menu ? "open" : ""}
         >
           {links.map((t) => (
-            <a key={t} href={t === "Demo" ? "/demo" : "#" + t} onClick={() => M(false)}>
+            <a key={t} href={"#" + t} onClick={() => M(false)}>
               {t}
             </a>
           ))}
@@ -286,7 +290,7 @@ export default function Home() {
                 <Chat text="saya mau minta contoh gratis BantuUsaha untuk usaha saya.">
                   Minta contoh gratis
                 </Chat>
-                <a className="btn outline" href="/demo">
+                <a className="btn outline" href="#Demo">
                   <Play />
                   Coba demo
                 </a>
@@ -326,38 +330,21 @@ export default function Home() {
             </div>
           ))}
         </div>
-        <section id="Demo" className="grey">
+        <section id="Demo" className="grey demo-embed">
           <div className="wrap">
-            <label>01 / Demo khusus</label>
-            <h2>Coba di halaman demo.</h2>
+            <label>01 / Demo interaktif</label>
+            <h2>Coba sendiri.</h2>
             <p>
-              Demo kami pindah ke halaman khusus supaya bisa dicoba full layar
-              seperti aplikasi beneran, lengkap dengan panduan langkahnya.
-              Kopi Sela adalah kafe fiktif, semua pesanan hanya simulasi.
+              Kopi Sela adalah kafe fiktif. Pesanan dan pembayaran hanya
+              simulasi. Coba langsung di sini, tidak perlu pindah halaman.
             </p>
-            <div className="demo-cards">
-              <a href="/demo?mode=kasir">
-                <small>Paket Rp1.750.000</small>
-                <b>Coba demo kasir</b>
-                <span>Ketuk minuman, lihat total, bayar simulasi, struk langsung jadi.</span>
-                <strong>Buka demo kasir <ArrowRight /></strong>
-              </a>
-              <a href="/demo?mode=profil">
-                <small>Paket Rp500.000</small>
-                <b>Contoh website usaha</b>
-                <span>Menu, foto, lokasi, dan jam buka yang mengarah ke WhatsApp Anda.</span>
-                <strong>Buka contoh website <ArrowRight /></strong>
-              </a>
-              <a href="/demo?mode=katalog">
-                <small>Paket Rp1.000.000</small>
-                <b>Katalog &amp; booking</b>
-                <span>Pelanggan pilih menu sendiri, pesanan masuk ke WhatsApp Anda.</span>
-                <strong>Buka demo katalog <ArrowRight /></strong>
-              </a>
-            </div>
-            <a className="btn" href="/demo">
-              <Play /> Buka semua demo
-            </a>
+            <DemoWidget
+              embedded
+              mode={demoMode}
+              setMode={setDemoMode}
+              full={demoFull}
+              setFull={setDemoFull}
+            />
           </div>
         </section>
         <section id="Harga">
