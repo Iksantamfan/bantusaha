@@ -1,15 +1,24 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, RotateCcw } from "lucide-react";
-import { wa } from "./data";
+import {
+  ArrowRight,
+  Check,
+  RotateCcw,
+  Scan,
+  PanelsTopLeft,
+  CalendarDays,
+  ReceiptText,
+  ShoppingBag,
+} from "lucide-react";
+import { track } from "./tracking";
+import { wa, plans, money } from "./data";
 
 export const demoModes = [
   {
     id: "profil",
     label: "Website Profil",
-    price: "Rp500.000",
-    result: "Pelanggan lihat menu, foto, lokasi, dan jam buka, lalu chat WhatsApp Anda.",
-    head: "Contoh website usaha Anda, semua tinggal ketuk.",
+    result:
+      "Pelanggan lihat menu, foto, lokasi, dan jam buka, lalu chat WhatsApp Anda.",
     steps: ["Ketuk menu", "Buka foto", "Lihat lokasi"],
     src: "/demo-profil.html",
     title: "Demo website profil Kopi Sela",
@@ -17,9 +26,8 @@ export const demoModes = [
   {
     id: "katalog",
     label: "Katalog & Booking",
-    price: "Rp1.000.000",
-    result: "Pelanggan pilih menu sendiri, atur jumlah, lalu pesanan masuk dan dibayar.",
-    head: "Pelanggan pesan sendiri, pesanan masuk ke dapur dan kasir.",
+    result:
+      "Pelanggan pilih menu sendiri, atur jumlah, lalu pesanan masuk dan dibayar.",
     steps: ["Scan QR meja", "Pilih menu", "Bayar simulasi"],
     src: "/demo-katalog.html",
     title: "Demo katalog produk Kopi Sela",
@@ -27,9 +35,8 @@ export const demoModes = [
   {
     id: "kasir",
     label: "Kasir",
-    price: "Rp1.750.000",
-    result: "Catat penjualan di HP atau tablet, total dan kembalian terhitung sendiri.",
-    head: "ContohPosKasir di HP atau tablet Anda. PIN Kasir 1111.",
+    result:
+      "Catat penjualan di HP atau tablet, total dan kembalian terhitung sendiri.",
     steps: ["Masuk PIN Kasir 1111", "Ketuk menu", "Bayar, lihat struk"],
     src: "/demo-kasir.html",
     title: "Demo kasir ContohPosKasir",
@@ -51,7 +58,15 @@ function Checklist({ steps, done }) {
   );
 }
 
-export default function DemoWidget({ mode, setMode, full, setFull, embedded = false, initialSub = "katalog" }) {
+export default function DemoWidget({
+  mode,
+  setMode,
+  full,
+  setFull,
+  embedded = false,
+  initialSub = "katalog",
+  data = plans,
+}) {
   const [sub, setSub] = useState(initialSub);
   const [doneMap, setDoneMap] = useState({
     profil: [false, false, false],
@@ -63,14 +78,20 @@ export default function DemoWidget({ mode, setMode, full, setFull, embedded = fa
 
   useEffect(() => {
     function onMessage(e) {
-      if (e.origin !== location.origin || !e.data) return;
+      if (
+        e.source !== frame.current?.contentWindow ||
+        e.origin !== location.origin ||
+        !e.data
+      )
+        return;
       const key =
         e.data.type === "bantusaha-demo-kasir"
           ? "kasir"
           : e.data.type === "bantusaha-demo"
             ? e.data.mode
             : null;
-      if (!key || !Array.isArray(e.data.done) || e.data.done.length !== 3) return;
+      if (!key || !Array.isArray(e.data.done) || e.data.done.length !== 3)
+        return;
       setDoneMap((prev) =>
         prev[key] ? { ...prev, [key]: e.data.done.map(Boolean) } : prev,
       );
@@ -86,79 +107,78 @@ export default function DemoWidget({ mode, setMode, full, setFull, embedded = fa
   const src = isBooking ? "/demo-booking.html" : current.src;
   const frameTitle = isBooking ? "Demo booking Kopi Sela" : current.title;
   const fullHref = embedded
-    ? "/demo?mode=" + mode + (isBooking ? "&sub=booking" : mode === "kasir" && full ? "&paket=lengkap" : "")
+    ? "/demo?mode=" +
+      mode +
+      (isBooking
+        ? "&sub=booking"
+        : mode === "kasir" && full
+          ? "&paket=lengkap"
+          : "")
     : src;
 
-  function reset(nextMode) {
-    const target = nextMode || mode;
-    const key = target === "katalog" && sub === "booking" && !nextMode ? "booking" : target;
-    setDoneMap((prev) => ({ ...prev, [key]: [false, false, false] }));
-    if (nextMode) {
-      setMode(nextMode);
-    } else {
-      frame.current?.contentWindow?.postMessage(
-        target === "kasir"
-          ? { type: "bantusaha-demo-kasir-reset" }
-          : { type: "bantusaha-demo-reset", mode: key },
-        location.origin,
-      );
-    }
+  const active = isBooking ? "booking" : mode;
+  const planIndex =
+    mode === "kasir" ? (full ? 3 : 2) : mode === "profil" ? 0 : 1;
+  const [title, price] = data[planIndex];
+  const choices = [
+    ["profil", "Profil", PanelsTopLeft, "Website Profil"],
+    ["katalog", "Katalog", ShoppingBag, "Katalog Produk"],
+    ["booking", "Booking", CalendarDays, "Booking dan Reservasi"],
+    ["kasir", "Kasir", ReceiptText, "Kasir"],
+  ];
+  function select(id) {
+    if (active === id) return;
+    setSub(id === "booking" ? "booking" : "katalog");
+    setMode(id === "booking" ? "katalog" : id);
+    setDoneMap((prev) => ({ ...prev, [id]: [false, false, false] }));
+    track("Demo", id);
   }
-
+  function reset() {
+    setDoneMap((prev) => ({ ...prev, [active]: [false, false, false] }));
+    frame.current?.contentWindow?.postMessage(
+      mode === "kasir"
+        ? { type: "bantusaha-demo-kasir-reset" }
+        : { type: "bantusaha-demo-reset", mode: active },
+      location.origin,
+    );
+  }
   return (
-    <>
-      <div className="demo-picker" role="tablist" aria-label="Pilih demo">
-        {demoModes.map((m) => (
+    <div className="studioDemo">
+      <div className="demo-picker" role="group" aria-label="Pilih demo">
+        {choices.map(([id, label, Icon, accessible]) => (
           <button
-            key={m.id}
-            role="tab"
-            aria-selected={mode === m.id}
-            className={mode === m.id ? "active" : ""}
-            onClick={() => reset(m.id)}
+            key={id}
+            aria-label={accessible}
+            aria-pressed={active === id}
+            onClick={() => select(id)}
           >
-            <span>{m.label}</span>
-            <b>{m.price}</b>
-            <small>{m.result}</small>
+            <Icon />
+            {label}
           </button>
         ))}
       </div>
-
-      <section className="demo-panel" aria-live="polite">
+      <div className="demo-panel">
         <div className="demo-head">
-          <div>
-            <h2>{current.head}</h2>
-          </div>
-          <button className="demo-reset" onClick={() => reset()}><RotateCcw /> Ulangi</button>
+          <details>
+            <summary>Panduan · {done.filter(Boolean).length}/3</summary>
+            <Checklist steps={steps} done={done} />
+          </details>
+          <button
+            className="demo-reset"
+            onClick={reset}
+            aria-label="Ulangi demo"
+          >
+            <RotateCcw />
+          </button>
+          <a
+            href={fullHref}
+            className="expandDemo"
+            {...(embedded ? {} : { target: "_blank", rel: "noreferrer" })}
+          >
+            <Scan />
+            Layar penuh
+          </a>
         </div>
-        <Checklist steps={steps} done={done} />
-        <p className="demo-note-small">Ini hanya demo. Website dan sistem aslinya dibuat khusus untuk usaha Anda setelah order.</p>
-
-        {mode === "kasir" && (
-          <div className="tier-row">
-            <button className={!full ? "active" : ""} onClick={() => setFull(false)}>
-              <b>Profesional · Rp1,75jt</b>
-              <small>Kasir satu cabang, struk, laporan penjualan</small>
-            </button>
-            <button className={full ? "active" : ""} onClick={() => setFull(true)}>
-              <b>Lengkap · Rp2,5jt</b>
-              <small>Semua fitur Profesional, layar dapur, 2 cabang</small>
-            </button>
-          </div>
-        )}
-
-        {mode === "katalog" && (
-          <div className="tier-row">
-            <button className={sub === "katalog" ? "active" : ""} onClick={() => setSub("katalog")}>
-              <b>Katalog Produk</b>
-              <small>Pelanggan pesan sendiri dari QR meja</small>
-            </button>
-            <button className={sub === "booking" ? "active" : ""} onClick={() => setSub("booking")}>
-              <b>Booking dan Reservasi</b>
-              <small>Reservasi jadwal terkunci uang muka</small>
-            </button>
-          </div>
-        )}
-
         <iframe
           key={src}
           ref={frame}
@@ -166,30 +186,58 @@ export default function DemoWidget({ mode, setMode, full, setFull, embedded = fa
           src={src}
           title={frameTitle}
         />
-        <p className="demo-hint">
-          Sempit di layar Anda?{" "}
-          <a href={fullHref} {...(embedded ? {} : { target: "_blank", rel: "noreferrer" })}>
-            Buka demo ini full layar
-          </a>
-          .
-        </p>
-        {done.every(Boolean) && (
-          <div className="demo-done" role="status">
-            <div>
-              <b>Demo selesai. Kebayang kalau ini usaha Anda?</b>
-              <p>Nama, menu, foto, dan harga diganti punya Anda. Minta contoh gratisnya dulu.</p>
-            </div>
-            <a className="demo-primary" href={wa("saya sudah coba demo " + current.label + " BantuUsaha, mau minta contoh gratis untuk usaha saya.")}>
-              Minta contoh gratis <ArrowRight />
-            </a>
+      </div>
+      <div className="demoOfferV2">
+        <div className="demoPrice" aria-live="polite">
+          <span>{title}</span>
+          <strong>{money(price)}</strong>
+        </div>
+        {mode === "kasir" && (
+          <div className="tier-row">
+            {["Profesional", "Lengkap"].map((label, n) => (
+              <button
+                key={label}
+                className={full === !!n ? "active" : ""}
+                aria-pressed={full === !!n}
+                onClick={() => setFull(!!n)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         )}
-        {mode === "kasir" && full && (
-          <p className="demo-note">
-            Versi Lengkap Rp2.500.000: semua fitur demo ini, ditambah layar dapur dan 2 cabang.
-          </p>
+        <p>
+          {mode === "kasir" && full
+            ? "Paket Lengkap menambahkan layar dapur dan dukungan dua cabang pada kasir yang dicontohkan."
+            : isBooking
+              ? "Coba pilih jadwal dan lihat konfirmasi reservasi simulasi."
+              : current.result}
+        </p>
+        {done.every(Boolean) && (
+          <strong role="status">
+            Ketiga langkah selesai. Mau lihat versi untuk usaha Anda?
+          </strong>
         )}
-      </section>
-    </>
+        <a
+          className="btn"
+          onClick={() => track("Contact")}
+          href={wa(
+            "saya sudah coba demo " +
+              (isBooking ? "Booking" : current.label) +
+              " dan mau minta contoh gratis paket " +
+              title +
+              " BantuUsaha (" +
+              money(price) +
+              ").",
+          )}
+        >
+          Minta contoh gratis <ArrowRight />
+        </a>
+        <p className="demo-note-small">
+          Ini hanya demo. Website dan sistem aslinya dibuat khusus untuk usaha
+          Anda setelah order.
+        </p>
+      </div>
+    </div>
   );
 }

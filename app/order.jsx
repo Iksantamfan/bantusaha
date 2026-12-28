@@ -11,15 +11,24 @@ export default function Order({ data, plan, setPlan }) {
     [token, T] = useState(""),
     [pending, L] = useState(false),
     [err, X] = useState(""),
-    [agree, A] = useState(false);
+    [agree, A] = useState(false),
+    [yearly, setYearly] = useState({ d: "", h: "" });
   const box = useRef(null);
   const current = data[plan];
+  const costs = Number(yearly.d) + 12 * Number(yearly.h);
   const summary = [
     "Jenis usaha: " + (business || "Belum ditentukan"),
     current?.[0] + " · " + money(current?.[1] || 0),
     "Tambahan: " + (extras.join(", ") || "Tidak ada"),
     "Desain: " + style,
     "Domain dan hosting: " + domain,
+    ...(current && costs > 0
+      ? [
+          "Estimasi tahun pertama termasuk domain dan hosting: " +
+            money(costs + current[1]) +
+            " (belum termasuk fitur tambahan)",
+        ]
+      : []),
   ].join("\n");
   useEffect(() => {
     if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
@@ -35,6 +44,7 @@ export default function Order({ data, plan, setPlan }) {
   }
   function go(n) {
     G(n);
+    A(false);
     T("");
     X("");
     requestAnimationFrame(() => {
@@ -90,135 +100,128 @@ export default function Order({ data, plan, setPlan }) {
         role="group"
         aria-labelledby="orderTitle"
       >
-        <small>Langkah {page + 1} / 6</small>
-        <progress max="6" value={page + 1} />
+        <small>Langkah {page + 1} / 3</small>
+        <progress aria-label="Tahap pesanan" max="3" value={page + 1} />
         <h3 id="orderTitle">
           {
             [
-              "Apa jenis usaha Anda?",
-              "Pilih paket",
-              "Fitur tambahan",
-              "Gaya desain",
-              "Domain dan hosting",
+              "Apa yang Anda butuhkan?",
+              "Sesuaikan pilihan",
               "Periksa ringkasan",
             ][page]
           }
         </h3>
         {page === 0 && (
           <>
+            {data.map(([title, price], i) => (
+              <button
+                className={"choice " + (plan === i ? "" : "outline")}
+                key={title}
+                aria-pressed={plan === i}
+                onClick={() => choose(i)}
+              >
+                <span>
+                  <strong>
+                    {
+                      [
+                        "Memperkenalkan usaha",
+                        "Menerima pesanan atau reservasi",
+                        "Mencatat transaksi dan shift",
+                        "Menghubungkan dapur atau dua cabang",
+                      ][i]
+                    }
+                  </strong>
+                  <span>
+                    {title} · {money(price)}
+                  </span>
+                </span>
+                <span className="radioDot" aria-hidden="true" />
+              </button>
+            ))}
             <input
               aria-label="Jenis usaha (opsional)"
               maxLength={60}
               value={business}
               onChange={(e) => B(e.target.value)}
-              placeholder="Misalnya, kedai kopi (opsional)"
+              placeholder="Jenis usaha, misalnya kafe (opsional)"
             />
-            <p>
-              Belum tahu paket yang cocok? Pilih kebutuhan utama Anda untuk
-              melihat rekomendasi.
-            </p>
-            {[
-              "Menampilkan profil dan lokasi",
-              "Menerima pesanan dan reservasi",
-              "Mengelola kasir dan shift",
-              "Menghubungkan dapur atau dua cabang",
-            ].map((s, i) => (
-              <button
-                aria-pressed={plan === i}
-                className={plan === i ? "" : "outline"}
-                key={s}
-                onClick={() => {
-                  choose(i);
-                  go(1);
-                }}
-              >
-                {s}
-              </button>
-            ))}
           </>
         )}
-        {page === 1 &&
-          data.map(([k, v], i) => (
-            <button
-              aria-pressed={plan === i}
-              className={plan === i ? "" : "outline"}
-              key={k}
-              onClick={() => choose(i)}
-            >
-              {k} · {money(v)}
-            </button>
-          ))}
-        {page === 2 && (
+        {page === 1 && (
           <>
-            <p>
-              Opsional. Biaya melalui konsultasi. Fitur bawaan paket tidak
-              dikenai biaya lagi.
-            </p>
-            {[
-              "Halaman tambahan",
-              "Integrasi pembayaran otomatis",
-              "Beberapa bahasa",
-              ...(plan === 3 ? [] : ["Keanggotaan"]),
-              "Asisten AI",
-              "Integrasi API WhatsApp",
-              "Desain logo",
-              "SEO lanjutan",
-              "Fitur khusus",
-            ].map((s) => (
-              <label key={s}>
-                <input
-                  type="checkbox"
-                  checked={extras.includes(s)}
-                  onChange={() =>
-                    E(
-                      extras.includes(s)
-                        ? extras.filter((t) => t !== s)
-                        : [...extras, s],
-                    )
-                  }
-                />
-                {s}
-              </label>
-            ))}
-          </>
-        )}
-        {page === 3 &&
-          ["Minimalis", "Hangat", "Elegan", "Ekspresif", "Diskusi dulu"].map(
-            (s) => (
-              <button
-                key={s}
-                aria-pressed={style === s}
-                className={style === s ? "" : "outline"}
-                onClick={() => S(s)}
-              >
-                {s}
-              </button>
-            ),
-          )}
-        {page === 4 && (
-          <>
-            {[
-              "Sudah punya",
-              "Beli sendiri, dibantu konfigurasi",
-              "Dibantu sesuai tagihan penyedia",
-              "Diskusi dulu",
-            ].map((s) => (
-              <button
-                key={s}
-                aria-pressed={domain === s}
-                className={domain === s ? "" : "outline"}
-                onClick={() => D(s)}
-              >
-                {s}
-              </button>
-            ))}
+            <label>
+              Gaya desain
+              <select value={style} onChange={(e) => S(e.target.value)}>
+                {[
+                  "Diskusi dulu",
+                  "Minimalis",
+                  "Hangat",
+                  "Elegan",
+                  "Ekspresif",
+                ].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Domain dan hosting
+              <select value={domain} onChange={(e) => D(e.target.value)}>
+                {[
+                  "Diskusi dulu",
+                  "Sudah punya",
+                  "Beli sendiri, dibantu konfigurasi",
+                  "Dibantu sesuai tagihan penyedia",
+                ].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
             <details>
-              <summary>Hitung anggaran tahunan</summary>
-              <Annual />
+              <summary>Fitur tambahan ({extras.length})</summary>
+              <p>
+                Biaya tambahan disepakati saat konsultasi. Fitur bawaan paket
+                tidak dikenai biaya lagi.
+              </p>
+              <div className="options">
+                {[
+                  "Halaman tambahan",
+                  "Integrasi pembayaran otomatis",
+                  "Beberapa bahasa",
+                  ...(plan === 3 ? [] : ["Keanggotaan"]),
+                  "Asisten AI",
+                  "Integrasi API WhatsApp",
+                  "Desain logo",
+                  "SEO lanjutan",
+                  "Fitur khusus",
+                ].map((s) => (
+                  <label key={s}>
+                    <input
+                      type="checkbox"
+                      checked={extras.includes(s)}
+                      onChange={() =>
+                        E(
+                          extras.includes(s)
+                            ? extras.filter((t) => t !== s)
+                            : [...extras, s],
+                        )
+                      }
+                    />
+                    {s}
+                  </label>
+                ))}
+              </div>
+            </details>
+            <details>
+              <summary>Hitung biaya tahun pertama</summary>
+              <Annual
+                estimate={yearly}
+                onEstimate={setYearly}
+                base={current[1]}
+              />
             </details>
           </>
         )}
-        {page === 5 && (
+        {page === 2 && (
           <>
             <div className="note">{summary}</div>
             <p>
@@ -227,6 +230,22 @@ export default function Order({ data, plan, setPlan }) {
                 <u>Baca ketentuan</u>
               </a>
             </p>
+            <a
+              className="btn"
+              onClick={() => track("Contact")}
+              href={wa(
+                "saya mau tanya paket " +
+                  current[0] +
+                  " BantuUsaha. " +
+                  (token ? "Ref " + token : "") +
+                  "\n" +
+                  summary,
+              )}
+            >
+              {token || err
+                ? "Kirim ke WhatsApp"
+                : "Kirim ringkasan ke WhatsApp"}
+            </a>
             {!token && !err ? (
               <>
                 <label>
@@ -250,20 +269,6 @@ export default function Order({ data, plan, setPlan }) {
                     ". Kirim ringkasan agar kami dapat membalas."}
               </p>
             )}
-            <a
-              className="btn"
-              onClick={() => track("Contact")}
-              href={wa(
-                "saya mau tanya paket " +
-                  current[0] +
-                  " BantuUsaha. " +
-                  (token ? "Ref " + token : "") +
-                  "\n" +
-                  summary,
-              )}
-            >
-              {token || err ? "Kirim ke WhatsApp" : "WhatsApp tanpa menyimpan"}
-            </a>
           </>
         )}
         <div className="row">
@@ -276,16 +281,12 @@ export default function Order({ data, plan, setPlan }) {
               Kembali
             </button>
           )}
-          {page < 5 && (
+          {page < 2 && (
             <button
-              disabled={page === 1 && !current}
+              disabled={page === 0 && !current}
               onClick={() => go(page + 1)}
             >
-              {page === 0
-                ? "Lihat paket"
-                : page === 4
-                  ? "Lihat ringkasan"
-                  : "Lanjut"}
+              {page === 0 ? "Lanjut" : "Lihat ringkasan"}
             </button>
           )}
         </div>
@@ -293,32 +294,45 @@ export default function Order({ data, plan, setPlan }) {
     </div>
   );
 }
-export function Annual() {
-  const [d, D] = useState(0),
-    [h, H] = useState(0);
+export function Annual({ estimate, onEstimate, base = 0 }) {
+  const [local, setLocal] = useState({ d: "", h: "" });
+  const values = estimate ?? local;
+  const update = onEstimate ?? setLocal;
+  const cost = Number(values.d) + Number(values.h) * 12;
   return (
-    <div className="stack">
-      <p>
-        Masukkan estimasi dari penyedia. Harga sebenarnya mengikuti tagihan dan
-        kapasitas yang dipilih.
-      </p>
-      <label>
-        Domain per tahun (Rp)
-        <input
-          type="number"
-          min="0"
-          onChange={(e) => D(Math.max(0, +e.target.value))}
-        />
-      </label>
-      <label>
-        Hosting per bulan (Rp)
-        <input
-          type="number"
-          min="0"
-          onChange={(e) => H(Math.max(0, +e.target.value))}
-        />
-      </label>
-      {d + h > 0 && <strong>Estimasi setahun {money(d + h * 12)}</strong>}
+    <div className="stack estimate">
+      <p>Masukkan perkiraan dari penyedia. Kolom kosong dihitung Rp0.</p>
+      {[
+        ["d", "Domain per tahun (Rp)"],
+        ["h", "Hosting per bulan (Rp)"],
+      ].map(([k, title]) => (
+        <label key={k}>
+          {title}
+          <input
+            type="text"
+            inputMode="numeric"
+            value={values[k]}
+            placeholder="0"
+            onChange={(e) =>
+              update({
+                ...values,
+                [k]: e.target.value.replace(/[^0-9]/g, "").slice(0, 10),
+              })
+            }
+          />
+        </label>
+      ))}
+      {cost > 0 && (
+        <div aria-live="polite">
+          Domain dan hosting per tahun · {money(cost)}
+          {base > 0 && (
+            <>
+              <strong>Estimasi tahun pertama · {money(base + cost)}</strong>
+              Termasuk paket. Belum termasuk fitur tambahan dan kode sumber.
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

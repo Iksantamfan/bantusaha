@@ -65,9 +65,12 @@ export default function Home() {
     [q, Q] = useState(""),
     [showAll, setShowAll] = useState(false),
     [cat, C] = useState(""),
+    [activeCard, setActiveCard] = useState(0),
+    [orderOpen, setOrderOpen] = useState(false),
     [orderKey, resetOrder] = useState(0),
     [data, R] = useState(plans),
     [plan, setPlan] = useState(-1),
+    [demoKey, setDemoKey] = useState(0),
     [demoMode, setDemoMode] = useState("kasir"),
     [demoFull, setDemoFull] = useState(false);
   const results = catalog.filter(
@@ -75,6 +78,21 @@ export default function Home() {
       (!cat || cat === k) &&
       (k + " " + s).toLowerCase().includes(q.toLowerCase().trim()),
   );
+  useEffect(() => {
+    function followHash() {
+      const found = location.hash.match(/^#paket-([0-3])$/);
+      if (found) {
+        setActiveCard(Number(found[1]));
+        requestAnimationFrame(() =>
+          document.getElementById("paket-" + found[1])?.scrollIntoView(),
+        );
+      }
+      if (location.hash === "#atur") setOrderOpen(true);
+    }
+    followHash();
+    window.addEventListener("hashchange", followHash);
+    return () => window.removeEventListener("hashchange", followHash);
+  }, []);
   const selected = data[plan];
   const inquiry = selected
     ? "saya mau tanya paket " +
@@ -138,11 +156,11 @@ export default function Home() {
           delay: 0.3,
           duration: 0.8,
         });
-        gsap.from(".mark", {
-          rotateY: 270,
-          rotateX: 25,
-          duration: 1.5,
-          ease: "power3.out",
+        gsap.from(".hero figure", {
+          opacity: 0.6,
+          scale: 1.045,
+          duration: 1.2,
+          ease: "power2.out",
         });
         gsap.from("h1,.lead,.hero .row", {
           y: 18,
@@ -194,6 +212,7 @@ export default function Home() {
     };
   }, []);
   function pick(n) {
+    setOrderOpen(true);
     resetOrder((key) => key + 1);
     setPlan(n);
     track("Configure", data[n]?.[0]);
@@ -206,15 +225,25 @@ export default function Home() {
   }
   function test(n) {
     track("Demo", data[n][0]);
+    setDemoKey((k) => k + 1);
     setDemoMode(["profil", "katalog", "kasir", "kasir"][n]);
     setDemoFull(n === 3);
-    document.querySelector("#Demo")?.scrollIntoView({ behavior: "smooth" });
+    document.querySelector("#Demo")?.scrollIntoView();
   }
   return (
     <>
       <header>
-        <a className="brand" href="#Beranda" onClick={() => M(false)} aria-label="BantuUsaha">
-          <img className="brand-logo" src="/img/logo-bantusaha" alt="BantuUsaha, Web and Mobile App Development" />
+        <a
+          className="brand"
+          href="#Beranda"
+          onClick={() => M(false)}
+          aria-label="BantuUsaha"
+        >
+          <img
+            className="brand-logo"
+            src="/img/logo-bantusaha"
+            alt="BantuUsaha, Web and Mobile App Development"
+          />
         </a>
         <nav
           aria-label="Navigasi utama"
@@ -261,7 +290,7 @@ export default function Home() {
           <div className="wrap split">
             <div>
               <div className="eyebrow">
-                <MapPin /> Jakarta, Indonesia
+                <MapPin /> Untuk UMKM · Jakarta
               </div>
               <h1>
                 Website &amp;
@@ -271,10 +300,8 @@ export default function Home() {
                 <em>usaha Anda.</em>
               </h1>
               <p className="lead">
-                Website mulai{" "}
-                <strong>{money(Math.min(...data.map((p) => p[1])))}</strong>.
-                Lihat dulu contoh untuk usaha Anda, gratis dan tanpa kewajiban
-                pesan.
+                Tampilkan menu, terima pesanan, atau catat penjualan. Website
+                mulai <strong>{money(data[0][1])}</strong>.
               </p>
               <div className="row">
                 <Chat text="saya mau minta contoh gratis BantuUsaha untuk usaha saya.">
@@ -285,9 +312,14 @@ export default function Home() {
                   Coba demo
                 </a>
               </div>
-              <a className="priceJump" href="#Harga">
-                Lihat semua harga <ArrowDown />
-              </a>
+              <div className="heroLinks">
+                <span>
+                  <Check /> Tanpa kewajiban pesan
+                </span>
+                <a className="priceJump" href="#Harga">
+                  Lihat harga dan DP <ArrowDown />
+                </a>
+              </div>
             </div>
             <figure>
               <img
@@ -323,12 +355,14 @@ export default function Home() {
         <section id="Demo" className="grey demo-embed">
           <div className="wrap">
             <label>01 / Demo interaktif</label>
-            <h2>Coba sendiri.</h2>
+            <h2>Coba langsung.</h2>
             <p>
               Kopi Sela adalah kafe fiktif. Pesanan dan pembayaran hanya
-              simulasi. Coba langsung di sini, tidak perlu pindah halaman.
+              simulasi.
             </p>
             <DemoWidget
+              key={demoKey}
+              data={data}
               embedded
               mode={demoMode}
               setMode={setDemoMode}
@@ -345,10 +379,40 @@ export default function Home() {
               Harga tetap untuk fitur yang tercantum. Domain, hosting, kode
               sumber, dan tambahan fitur dibahas terpisah.
             </p>
+            <div className="termsLine">
+              <span>
+                <Check />
+                DP 50% setelah sepakat
+              </span>
+              <span>
+                <Check />
+                Pelunasan setelah disetujui
+              </span>
+              <a href="#FAQ">
+                Ketentuan pembatalan <ArrowDown />
+              </a>
+            </div>
             <div className="priceIndex">
               {data.map(([name, price], n) => (
-                <a href={"#paket-" + n} key={n}>
-                  <span>{name}</span>
+                <a
+                  href={"#paket-" + n}
+                  key={n}
+                  aria-current={activeCard === n ? "true" : undefined}
+                  onClick={() => setActiveCard(n)}
+                >
+                  <span>
+                    {name}
+                    <span className="need">
+                      {
+                        [
+                          "Kenalkan usaha dan lokasi",
+                          "Terima pesanan atau reservasi",
+                          "Catat penjualan dan shift",
+                          "Hubungkan dapur atau dua cabang",
+                        ][n]
+                      }
+                    </span>
+                  </span>
                   <b>{money(price)}</b>
                   <ChevronRight />
                 </a>
@@ -356,10 +420,17 @@ export default function Home() {
             </div>
             <div className="cards">
               {data.map(([k, v, time, s, list], n) => (
-                <article key={n} id={"paket-" + n}>
+                <article
+                  key={n}
+                  className={activeCard === n ? "current" : ""}
+                  id={"paket-" + n}
+                >
                   <div className="cardTop">
                     {renderIcon(n)}
                     <small>0{n + 1}</small>
+                    <a href="#Harga" className="changePlan">
+                      Ganti paket
+                    </a>
                   </div>
                   <h3>{k}</h3>
                   <p>{s}</p>
@@ -515,12 +586,28 @@ export default function Home() {
         <section className="dark" id="atur">
           <div className="wrap">
             <label>04 / Rancang pesanan</label>
-            <h2>Rancang pesanan Anda.</h2>
+            <h2>Susun pesanan.</h2>
             <p>
-              Isi sesuai kebutuhan untuk membuat ringkasan. Anda bisa langsung
-              bertanya lewat WhatsApp tanpa mengisi formulir.
+              Tiga langkah untuk memilih paket dan menghitung anggaran. Jika
+              ingin bertanya dulu, langsung hubungi kami.
             </p>
-            <Order key={orderKey} plan={plan} setPlan={setPlan} data={data} />
+            <div className="row startOrder">
+              <button
+                aria-expanded={orderOpen}
+                onClick={() =>
+                  orderOpen ? setOrderOpen(false) : setOrderOpen(true)
+                }
+              >
+                {orderOpen ? "Tutup formulir" : "Mulai pilih paket"}{" "}
+                {orderOpen ? <Minus /> : <ArrowRight />}
+              </button>
+              <Chat cls="outline" text={inquiry}>
+                Tanya via WhatsApp
+              </Chat>
+            </div>
+            <div hidden={!orderOpen}>
+              <Order key={orderKey} plan={plan} setPlan={setPlan} data={data} />
+            </div>
           </div>
         </section>
         <Info />

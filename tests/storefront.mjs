@@ -37,6 +37,7 @@ try {
     await p.locator(".playDemo").click();
     await expectDemo("kasir");
     for (const [i, name] of ["profil", "katalog", "kasir", "kasir"].entries()) {
+      if (width <= 650) await p.locator(".priceIndex a").nth(i).click();
       await p
         .locator("article")
         .nth(i)
@@ -50,13 +51,18 @@ try {
         );
       }
     }
-    await p.getByRole("tab", { name: /Katalog/ }).click();
+    await p.locator(".demo-picker").getByRole("button", { name: /Katalog/ }).click();
     await p.getByRole("button", { name: /Booking dan Reservasi/ }).click();
     await expectDemo("booking");
-    await p.locator(".demo-hint a").click();
+    await p.locator(".expandDemo").click();
     await p.waitForURL((url) => url.pathname === "/demo");
     await p.locator('.demo-kasir-frame[src="/demo-booking.html"]').waitFor();
-    assert.match(await p.locator(".tier-row .active").innerText(), /Booking/);
+    assert.equal(
+      await p
+        .getByRole("button", { name: /Booking dan Reservasi/ })
+        .getAttribute("aria-pressed"),
+      "true",
+    );
     await p.getByRole("button", { name: /Katalog Produk/ }).click();
     await p.locator('.demo-kasir-frame[src="/demo-katalog.html"]').waitFor();
     await p.locator(".demo-back").click();

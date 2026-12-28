@@ -1,5 +1,11 @@
 # Serah terima BantuUsaha
 
+## Revisi antarmuka V2 untuk Preview
+
+Basis revisi ini adalah 6f614c4, termasuk perbaikan tautan booking layar penuh. Produksi tetap terpisah. Halaman utama menonjolkan contoh gratis tanpa kewajiban pesan. Empat pilihan demo langsung terlihat, dengan panduan yang dapat dibuka. Daftar harga menampilkan satu rincian paket sekaligus. Formulir tiga langkah mencakup kebutuhan, penyesuaian, dan ringkasan. Estimasi tahun pertama memakai harga paket ditambah biaya domain tahunan dan 12 bulan hosting yang diisi pengguna. Fitur tambahan dibahas terpisah.
+
+Build lokal, check.mjs dan tests/storefront.mjs lulus di Chromium. Lebar 320, 390, 430, 768, 1024 dan 1440 px sudah diperiksa untuk luapan horizontal. Berikutnya periksa di Safari iPhone fisik, terutama saat papan ketik terbuka. Tinjau Preview sebelum publikasi. Jangan gabungkan ke main tanpa izin produksi.
+
 ## Status terverifikasi, 28 Desember 2026 malam
 
 Catatan ini menggantikan status lama di bawah. Produksi https://bantusaha.my.id aktif dari demo-khusus pada commit 912fd2b. Domain www mengalihkan ke domain utama dengan HTTP 308. Konfigurasi Supabase tersedia untuk Production dan Preview. Halaman publik dan API harga mengembalikan HTTP 200. Tidak ada order produksi yang dibuat saat pemeriksaan ini.
