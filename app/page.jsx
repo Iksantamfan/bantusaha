@@ -539,7 +539,17 @@ export default function Home() {
             Minta contoh via WhatsApp
           </Chat>
           <div className="footline">
-            <span>BantuUsaha · Jakarta</span>
+            <div className="foot-brand">
+              <img
+                className="foot-logo"
+                src="/img/logo-bantusaha"
+                alt="BantuUsaha, Web and Mobile App Development"
+              />
+              <span>
+                © 2026 BantuUsaha. Web &amp; Mobile App Development. Hak cipta
+                dilindungi.
+              </span>
+            </div>
             <a href={wa(inquiry)}>0882-1074-1644</a>
             <a href="#Beranda" aria-label="Kembali ke atas">
               <ArrowUp />

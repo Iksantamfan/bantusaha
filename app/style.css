@@ -2046,3 +2046,35 @@ header .brand-logo { height: 26px; }
   header .brand-logo { height: 18px; }
   .demo-logo { height: 19px; }
 }
+
+/* Footer logo dan copyright BantuUsaha, 28 Des 2026 */
+.footline { flex-wrap: wrap; gap: 18px 28px; }
+.foot-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+}
+.foot-logo {
+  width: auto;
+  height: 28px;
+  display: block;
+  filter: invert(1);
+}
+.foot-brand span {
+  color: #cfcfcf;
+  line-height: 1.5;
+}
+@media (max-width: 650px) {
+  .footline {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .foot-brand {
+    align-items: center;
+    text-align: center;
+  }
+  .foot-logo { height: 24px; }
+}
