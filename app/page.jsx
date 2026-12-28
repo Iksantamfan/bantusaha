@@ -299,7 +299,7 @@ export default function Home() {
               <img
                 className="machine"
                 fetchPriority="high"
-                src="/kedai.webp"
+                src="/img/kedai"
                 alt="Ilustrasi kasir Kopi Sela di meja kafe"
               />
               <button className="playDemo" onClick={() => test(2)}>

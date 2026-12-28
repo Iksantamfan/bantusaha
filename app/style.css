@@ -1155,7 +1155,7 @@ main h2 {
 .sim .poster {
   background:
     linear-gradient(90deg, #080808fa, #08080882),
-    url("/kedai.webp") center 63% / cover;
+    url("/img/kedai") center 63% / cover;
 }
 .sim .poster h3 {
   margin: 12px 0 6px;
