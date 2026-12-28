@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kopi Sela - Contoh Website Profil Usaha</title>
+<meta name="description" content="Contoh website profil kafe fiktif Kopi Sela, demo BantuUsaha paket Website Profil Rp500.000.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #241a12; background: #fff8ee; line-height: 1.55; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  .top { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; background: rgba(255,248,238,.94); backdrop-filter: blur(8px); border-bottom: 1px solid #efdfc8; }
+  .brand { font-weight: 900; font-size: 20px; letter-spacing: -.02em; }
+  .brand span { color: #e4572e; }
+  nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { text-decoration: none; font-weight: 700; font-size: 14px; padding: 8px 11px; border-radius: 999px; white-space: nowrap; }
+  nav a:hover, nav a.active { background: #241a12; color: #fff8ee; }
+  .wa-btn { display: inline-flex; align-items: center; gap: 8px; background: #1faa59; color: white; font-weight: 800; text-decoration: none; padding: 13px 20px; border-radius: 999px; border: 0; font-size: 16px; cursor: pointer; }
+  .wa-btn:active { transform: scale(.98); }
+  .ghost-btn { display: inline-flex; align-items: center; gap: 8px; background: white; color: #241a12; font-weight: 800; text-decoration: none; padding: 13px 20px; border-radius: 999px; border: 2px solid #241a12; font-size: 16px; cursor: pointer; }
+  .hero { display: grid; gap: 22px; padding: 34px 18px 26px; max-width: 1080px; margin: 0 auto; }
+  .kicker { color: #e4572e; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; font-size: 12px; }
+  h1 { font-size: clamp(38px, 9vw, 64px); line-height: 1.02; letter-spacing: -.03em; margin: 10px 0 14px; }
+  h1 em { color: #e4572e; font-style: normal; }
+  .lead { font-size: 18px; color: #5c4a38; max-width: 34em; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .hero-photo { border-radius: 28px; overflow: hidden; box-shadow: 0 24px 50px rgba(90,50,10,.25); }
+  .hero-photo img { width: 100%; height: 100%; min-height: 300px; object-fit: cover; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .badges span { background: white; border: 1px solid #efdfc8; border-radius: 999px; padding: 7px 13px; font-weight: 700; font-size: 13px; }
+  section { max-width: 1080px; margin: 0 auto; padding: 34px 18px; }
+  h2 { font-size: clamp(28px, 6vw, 40px); letter-spacing: -.02em; margin: 6px 0 8px; }
+  .sub { color: #5c4a38; max-width: 38em; margin-bottom: 20px; }
+  .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters button { border: 2px solid #e8d5b8; background: white; font-weight: 800; padding: 10px 16px; border-radius: 999px; cursor: pointer; white-space: nowrap; font-size: 15px; }
+  .filters button.active { background: #e4572e; border-color: #e4572e; color: white; }
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+  .menu-card { text-align: left; background: white; border: 1px solid #efdfc8; border-radius: 22px; padding: 14px; cursor: pointer; font: inherit; display: grid; gap: 8px; }
+  .menu-card:active { transform: scale(.99); }
+  .art { height: 130px; border-radius: 16px; display: grid; place-items: center; }
+  .art svg { width: 92px; height: 74px; }
+  .menu-card b { font-size: 18px; }
+  .menu-card p { color: #6b5844; font-size: 14px; }
+  .menu-card .row { display: flex; justify-content: space-between; align-items: center; }
+  .price { font-weight: 900; color: #e4572e; font-size: 17px; }
+  .tag { background: #eaf6ee; color: #17663a; font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .gallery button { border: 0; padding: 0; border-radius: 20px; overflow: hidden; cursor: pointer; position: relative; background: #e8d5b8; }
+  .gallery img { width: 100%; height: 170px; object-fit: cover; }
+  .gallery span { position: absolute; left: 10px; bottom: 10px; background: rgba(36,26,18,.78); color: white; font-weight: 800; font-size: 13px; padding: 5px 11px; border-radius: 999px; }
+  .about { display: grid; gap: 20px; background: #173f2c; color: #f2f7f0; border-radius: 30px; padding: 30px 22px; }
+  .about .sub { color: #cfe3d4; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stats div { background: rgba(255,255,255,.08); border-radius: 18px; padding: 16px 12px; text-align: center; }
+  .stats b { display: block; font-size: 26px; }
+  .stats small { color: #cfe3d4; font-weight: 700; }
+  .facilities { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .facilities div { background: white; border: 1px solid #efdfc8; border-radius: 20px; padding: 18px; }
+  .facilities b { display: block; margin-bottom: 4px; font-size: 17px; }
+  .facilities p { color: #6b5844; font-size: 14px; }
+  .visit { display: grid; gap: 16px; }
+  .map { border-radius: 26px; min-height: 240px; background: linear-gradient(135deg, #dcebd8, #f3e5c8); position: relative; overflow: hidden; border: 1px solid #e2d3b4; }
+  .map::before, .map::after { content: ""; position: absolute; background: rgba(255,255,255,.75); }
+  .map::before { left: 0; right: 0; top: 58%; height: 26px; transform: rotate(-6deg); }
+  .map::after { top: 0; bottom: 0; left: 62%; width: 22px; transform: rotate(8deg); }
+  .pin { position: absolute; left: 56%; top: 38%; z-index: 2; background: #e4572e; color: white; font-weight: 900; padding: 10px 16px; border-radius: 999px; box-shadow: 0 12px 24px rgba(0,0,0,.2); }
+  .visit-card { background: white; border: 1px solid #efdfc8; border-radius: 26px; padding: 22px; display: grid; gap: 12px; }
+  .visit-card p { display: flex; gap: 10px; }
+  .visit-card b { min-width: 92px; }
+  .open-now { color: #17663a; font-weight: 900; }
+  form { display: grid; gap: 12px; background: white; border: 1px solid #efdfc8; border-radius: 26px; padding: 22px; }
+  label { font-weight: 800; display: grid; gap: 6px; }
+  input, textarea, select { font: inherit; padding: 13px 14px; border: 2px solid #e8d5b8; border-radius: 14px; background: #fffdf8; width: 100%; }
+  .note { background: #eaf6ee; border: 1px solid #bfe3cc; color: #17663a; font-weight: 700; border-radius: 16px; padding: 14px 16px; }
+  footer { background: #241a12; color: #f5ead9; padding: 34px 18px 90px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+  footer small { color: #c9b69c; max-width: 36em; }
+  .float-wa { position: fixed; right: 16px; bottom: 16px; z-index: 30; box-shadow: 0 16px 34px rgba(23,102,58,.4); }
+  .modal { position: fixed; inset: 0; z-index: 50; background: rgba(30,20,10,.62); display: none; place-items: end center; padding: 14px; }
+  .modal.open { display: grid; }
+  .modal-card { background: white; border-radius: 28px; padding: 22px; width: 100%; max-width: 520px; display: grid; gap: 12px; max-height: 88svh; overflow: auto; }
+  .modal-card img { border-radius: 20px; width: 100%; max-height: 52svh; object-fit: cover; }
+  .modal-card h3 { font-size: 26px; }
+  .close { justify-self: end; border: 0; background: #f3e8d5; width: 42px; height: 42px; border-radius: 50%; font-size: 20px; font-weight: 900; cursor: pointer; }
+  @media (min-width: 820px) {
+    .hero { grid-template-columns: 1.05fr .95fr; align-items: center; padding-top: 54px; }
+    .visit { grid-template-columns: 1.1fr .9fr; }
+    .modal { place-items: center; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Kopi <span>Sela</span></div>
+  <nav aria-label="Bagian website">
+    <a href="#menu">Menu</a>
+    <a href="#galeri">Galeri</a>
+    <a href="#tentang">Tentang</a>
+    <a href="#lokasi">Lokasi</a>
+    <a href="#kontak">Kontak</a>
+  </nav>
+</header>
+
+<main>
+  <div class="hero">
+    <div>
+      <p class="kicker">Kafe di Jakarta Selatan</p>
+      <h1>Jeda sebentar, <em>kopinya</em> kami yang urus.</h1>
+      <p class="lead">Kopi Sela tempat singgah untuk kerja, ngobrol, atau sekadar bernapas di tengah kota. Menu jelas, harga jelas, lokasi dan jam buka tinggal ketuk.</p>
+      <div class="hero-cta">
+        <a class="wa-btn" href="https://wa.me/6288210741644?text=Halo%2C%20saya%20mau%20dibuatkan%20website%20profil%20seperti%20demo%20Kopi%20Sela%20BantuUsaha." target="_blank" rel="noreferrer">Chat WhatsApp</a>
+        <a class="ghost-btn" href="#menu">Lihat menu</a>
+      </div>
+      <div class="badges">
+        <span>Buka setiap hari 08.00-20.00</span>
+        <span>Wi-Fi kencang</span>
+        <span>Banyak colokan</span>
+      </div>
+    </div>
+    <div class="hero-photo"><img src="/kedai.webp" alt="Suasana kedai kopi contoh"></div>
+  </div>
+
+  <section id="menu">
+    <p class="kicker">Menu</p>
+    <h2>Yang bisa dipesan hari ini</h2>
+    <p class="sub">Ketuk satu menu untuk lihat keterangan lengkapnya. Di website usaha Anda, tombol pesan langsung membuka WhatsApp Anda.</p>
+    <div class="filters" id="filters"></div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </section>
+
+  <section id="galeri">
+    <p class="kicker">Galeri</p>
+    <h2>Suasana di Kopi Sela</h2>
+    <p class="sub">Ketuk foto untuk memperbesar. Foto asli usaha Anda yang tampil di sini, bukan foto stok.</p>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <section id="tentang">
+    <div class="about">
+      <div>
+        <p class="kicker">Tentang kami</p>
+        <h2>Kedai kecil, dirawat serius.</h2>
+        <p class="sub">Kopi Sela contoh usaha fiktif untuk demo. Di website Anda, bagian ini bercerita soal usaha Anda sendiri, sejak kapan berdiri, dan kenapa pelanggan betah balik lagi.</p>
+      </div>
+      <div class="stats">
+        <div><b>08.00</b><small>Mulai buka</small></div>
+        <div><b>20.00</b><small>Tutup</small></div>
+        <div><b>7 hari</b><small>Buka tiap minggu</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="kicker">Fasilitas</p>
+    <h2>Betah buat singgah lama</h2>
+    <p class="sub">Hal-hal kecil yang sering ditanyakan pelanggan, dijawab sebelum mereka chat.</p>
+    <div class="facilities">
+      <div><b>Wi-Fi dan colokan</b><p>Kerja atau belajar tanpa waswas baterai habis.</p></div>
+      <div><b>Ruang santai</b><p>Meja sendiri dan meja bareng, pilih yang nyaman.</p></div>
+      <div><b>Bawa pulang</b><p>Pesan lewat WhatsApp, tinggal ambil di kasir.</p></div>
+      <div><b>Parkir motor</b><p>Area parkir di depan kedai, dijaga petugas.</p></div>
+    </div>
+  </section>
+
+  <section id="lokasi">
+    <p class="kicker">Lokasi dan jam buka</p>
+    <h2>Mampir, kami tunggu</h2>
+    <p class="sub">Alamat, jam buka, dan tombol petunjuk arah dalam satu tempat. Pelanggan tidak perlu tanya-tanya lagi.</p>
+    <div class="visit">
+      <div class="map" aria-label="Peta contoh lokasi Kopi Sela"><div class="pin">Kopi Sela di sini</div></div>
+      <div class="visit-card">
+        <p><b>Alamat</b><span>Jl. Contoh Raya No. 12, Jakarta Selatan (alamat fiktif)</span></p>
+        <p><b>Jam buka</b><span>Setiap hari 08.00 sampai 20.00</span></p>
+        <p><b>Status</b><span class="open-now" id="openNow">Cek jam buka</span></p>
+        <p><b>Telepon</b><span>0882-1074-1644</span></p>
+        <button class="ghost-btn" id="directions" type="button">Petunjuk arah</button>
+        <p class="note" id="directionsNote" hidden>Di website Anda, tombol ini membuka Google Maps langsung ke lokasi usaha Anda.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontak">
+    <p class="kicker">Kontak</p>
+    <h2>Tanya atau pesan lewat WhatsApp</h2>
+    <p class="sub">Isi singkat saja, pesan Anda tersusun rapi lalu terkirim ke WhatsApp pemilik usaha.</p>
+    <form id="contactForm">
+      <label>Nama Anda
+        <input name="nama" autocomplete="name" placeholder="Contoh: Budi" required>
+      </label>
+      <label>Keperluan
+        <select name="keperluan">
+          <option>Tanya menu</option>
+          <option>Pesan untuk dibawa pulang</option>
+          <option>Reservasi meja</option>
+          <option>Lainnya</option>
+        </select>
+      </label>
+      <label>Pesan
+        <textarea name="pesan" rows="3" placeholder="Contoh: meja untuk 4 orang jam 19.00 masih ada?"></textarea>
+      </label>
+      <button class="wa-btn" type="submit">Kirim ke WhatsApp</button>
+      <p class="note" id="contactNote" hidden></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="brand">Kopi <span>Sela</span></div>
+  <p>Contoh website profil usaha, paket Website Profil Rp500.000 dari BantuUsaha.</p>
+  <a class="wa-btn" href="https://wa.me/6288210741644?text=Halo%2C%20saya%20mau%20minta%20contoh%20gratis%20website%20profil%20untuk%20usaha%20saya." target="_blank" rel="noreferrer">Mau website seperti ini</a>
+  <small>Kopi Sela usaha fiktif untuk demo. Nama, menu, harga, dan alamat hanya contoh, diganti data usaha Anda.</small>
+</footer>
+
+<a class="wa-btn float-wa" href="https://wa.me/6288210741644?text=Halo%2C%20saya%20lihat%20demo%20website%20profil%20BantuUsaha%2C%20mau%20tanya-tanya." target="_blank" rel="noreferrer">WhatsApp</a>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Detail">
+  <div class="modal-card">
+    <button class="close" id="modalClose" aria-label="Tutup">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  var menu = [
+    { name: "Es Latte Sela", cat: "Kopi", price: 24000, desc: "Kopi susu dingin andalan kami, manisnya pas dan tidak bikin enek.", tag: "Terlaris", bg: "#e8f0e9", cup: "#8a5a33", top: "#fff4df" },
+    { name: "Latte Hangat", cat: "Kopi", price: 26000, desc: "Espresso lembut dengan susu hangat, cocok buat pagi yang pelan.", tag: "", bg: "#f7ead9", cup: "#b07a45", top: "#f3dfc2" },
+    { name: "Americano", cat: "Kopi", price: 20000, desc: "Kopi hitam pekat tanpa susu, buat yang suka rasa kopi apa adanya.", tag: "", bg: "#e9ded2", cup: "#3b2417", top: "#6b4429" },
+    { name: "Moka Cokelat", cat: "Kopi", price: 28000, desc: "Kopi, cokelat, dan susu jadi satu gelas yang hangat.", tag: "Baru", bg: "#f0dfd2", cup: "#6e4630", top: "#e9c9a8" },
+    { name: "Matcha Susu", cat: "Non Kopi", price: 27000, desc: "Matcha creamy dengan susu segar, dingin dan menenangkan.", tag: "", bg: "#e2f0dc", cup: "#5d8a4a", top: "#eef7e4" },
+    { name: "Cokelat Klasik", cat: "Non Kopi", price: 23000, desc: "Cokelat hangat manis gurih, favorit anak-anak dan yang lagi capek.", tag: "", bg: "#f3e4d3", cup: "#7a4a2b", top: "#f8ead2" },
+    { name: "Roti Bakar Srikaya", cat: "Makanan", price: 18000, desc: "Roti bakar renyah dengan selai srikaya buatan sendiri.", tag: "Terlaris", bg: "#fdf0d5", cup: "#d99a3d", top: "#fff3d6" },
+    { name: "Nasi Ayam Sela", cat: "Makanan", price: 32000, desc: "Nasi hangat, ayam bumbu rempah, sambal, dan lalapan segar.", tag: "", bg: "#fde8dd", cup: "#c95d33", top: "#ffe9d9" }
+  ];
+  var photos = [
+    { src: "/kedai.webp", label: "Ruang utama", pos: "center" },
+    { src: "/sela.webp", label: "Meja bar", pos: "center" },
+    { src: "/kedai.webp", label: "Sudut kerja", pos: "left" },
+    { src: "/sela.webp", label: "Sore di Sela", pos: "right" },
+    { src: "/share.jpg", label: "Menu andalan", pos: "center" },
+    { src: "/kedai.webp", label: "Dekat jendela", pos: "right" }
+  ];
+  var done = [false, false, false];
+  function report() {
+    parent.postMessage({ type: "bantusaha-demo", mode: "profil", done: done }, location.origin);
+  }
+  function mark(i) { if (!done[i]) { done[i] = true; report(); } }
+  function rupiah(n) { return "Rp" + n.toLocaleString("id-ID"); }
+  function art(m) {
+    return '<svg viewBox="0 0 120 90" role="img" aria-label="' + m.name + '">' +
+      '<rect width="120" height="90" rx="14" fill="' + m.bg + '"/>' +
+      '<circle cx="96" cy="18" r="14" fill="#ffffff" opacity="0.55"/>' +
+      '<path d="M38 28h44l-5 46a8 8 0 0 1-8 7H51a8 8 0 0 1-8-7L38 28Z" fill="#ffffff"/>' +
+      '<path d="M41 38h38l-3.6 35a6 6 0 0 1-6 5.4H50.6a6 6 0 0 1-6-5.4L41 38Z" fill="' + m.cup + '"/>' +
+      '<path d="M41 38h38l-.8 8H41.8L41 38Z" fill="' + m.top + '"/>' +
+      '<path d="M66 12 58 36" stroke="#2f7d5b" stroke-width="5" stroke-linecap="round"/>' +
+      '<ellipse cx="60" cy="84" rx="30" ry="4" fill="#000000" opacity="0.12"/></svg>';
+  }
+  var modal = document.getElementById("modal");
+  var modalBody = document.getElementById("modalBody");
+  function openModal(html) { modalBody.innerHTML = html; modal.classList.add("open"); }
+  function closeModal() { modal.classList.remove("open"); }
+  document.getElementById("modalClose").addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+
+  var cats = ["Semua", "Kopi", "Non Kopi", "Makanan"];
+  var filters = document.getElementById("filters");
+  var grid = document.getElementById("menuGrid");
+  function renderMenu(cat) {
+    grid.innerHTML = "";
+    menu.filter(function (m) { return cat === "Semua" || m.cat === cat; }).forEach(function (m) {
+      var b = document.createElement("button");
+      b.className = "menu-card";
+      b.innerHTML = '<span class="art" style="background:' + m.bg + '">' + art(m) + '</span>' +
+        '<span class="row"><b>' + m.name + '</b>' + (m.tag ? '<span class="tag">' + m.tag + '</span>' : '') + '</span>' +
+        '<p>' + m.desc + '</p><span class="row"><span class="price">' + rupiah(m.price) + '</span><span>Ketuk untuk detail</span></span>';
+      b.addEventListener("click", function () {
+        mark(0);
+        openModal('<span class="art" style="background:' + m.bg + ';height:180px">' + art(m) + '</span>' +
+          '<h3>' + m.name + '</h3><p>' + m.desc + '</p>' +
+          '<p class="price">' + rupiah(m.price) + '</p>' +
+          '<a class="wa-btn" target="_blank" rel="noreferrer" href="https://wa.me/6288210741644?text=' +
+          encodeURIComponent("Halo, saya mau pesan " + m.name + " (" + rupiah(m.price) + "). Ini contoh dari demo website profil BantuUsaha.") +
+          '">Pesan lewat WhatsApp</a>' +
+          '<p>Di website Anda, pesanan ini masuk ke WhatsApp Anda sendiri.</p>');
+      });
+      grid.appendChild(b);
+    });
+  }
+  cats.forEach(function (cat, i) {
+    var b = document.createElement("button");
+    b.textContent = cat;
+    if (i === 0) b.className = "active";
+    b.addEventListener("click", function () {
+      filters.querySelectorAll("button").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      renderMenu(cat);
+    });
+    filters.appendChild(b);
+  });
+  renderMenu("Semua");
+
+  var gallery = document.getElementById("gallery");
+  photos.forEach(function (ph) {
+    var b = document.createElement("button");
+    b.setAttribute("aria-label", "Foto " + ph.label);
+    b.innerHTML = '<img src="' + ph.src + '" alt="' + ph.label + '" style="object-position:' + ph.pos + '"><span>' + ph.label + '</span>';
+    b.addEventListener("click", function () {
+      mark(1);
+      openModal('<img src="' + ph.src + '" alt="' + ph.label + '"><h3>' + ph.label + '</h3><p>Foto asli usaha Anda tampil besar seperti ini, pelanggan bisa membayangkan suasananya sebelum datang.</p>');
+    });
+    gallery.appendChild(b);
+  });
+
+  var hour = new Date().getHours();
+  document.getElementById("openNow").textContent =
+    hour >= 8 && hour < 20 ? "Sedang buka, tutup 20.00" : "Sedang tutup, buka lagi 08.00";
+  document.getElementById("directions").addEventListener("click", function () {
+    mark(2);
+    document.getElementById("directionsNote").hidden = false;
+  });
+  document.getElementById("contactForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    mark(2);
+    var f = new FormData(e.target);
+    var text = "Halo, saya " + f.get("nama") + ". Keperluan: " + f.get("keperluan") + ". " + (f.get("pesan") || "");
+    var note = document.getElementById("contactNote");
+    note.hidden = false;
+    note.innerHTML = 'Pesan Anda sudah tersusun: "' + text + '" Di website Anda, tombol ini membuka WhatsApp Anda dengan pesan itu. ' +
+      '<a target="_blank" rel="noreferrer" href="https://wa.me/6288210741644?text=' + encodeURIComponent(text + " (contoh dari demo BantuUsaha)") + '">Coba kirim contohnya</a>';
+  });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && (en.target.id === "lokasi" || en.target.id === "kontak")) mark(2);
+      });
+    }, { threshold: 0.35 });
+    io.observe(document.getElementById("lokasi"));
+    io.observe(document.getElementById("kontak"));
+  }
+  addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "bantusaha-demo-reset" || e.data.mode !== "profil") return;
+    location.reload();
+  });
+  report();
+</script>
+</body>
+</html>

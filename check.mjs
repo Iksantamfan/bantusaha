@@ -73,17 +73,55 @@ for (const width of [390, 1440, 320]) {
   await kasir.getByText("Struk Pelanggan").waitFor();
   await p.waitForFunction(
     () => document.querySelectorAll(".demo-steps li.done").length === 3,
+    null,
+    { timeout: 10000 },
   );
   await p.getByRole("tab", { name: /Katalog/ }).click();
-  await p.getByRole("button", { name: "Tambah Latte", exact: true }).click();
-  await p.getByRole("button", { name: "Tambah satu Latte", exact: true }).click();
-  await click("Kirim pesanan simulasi");
-  await p.getByText("Pesanan masuk ke WhatsApp pemilik").waitFor();
+  const katalog = p.frameLocator(".demo-kasir-frame");
+  await katalog.locator("#startCustomerBtn").click();
+  await katalog.locator(".menu-card").first().waitFor();
+  await katalog.locator(".menu-card").first().click();
+  await katalog.locator("#sheetAddSubmit").click();
+  await katalog.locator("#openCartBarBtn").evaluate((el) => el.click());
+  await katalog.locator("#cartCustomerName").fill("Budi");
+  await katalog.locator("#submitOrderBtn").evaluate((el) => el.click());
+  await katalog.locator("#simPaidBtn").evaluate((el) => el.click());
+  await katalog.getByText(/NOMOR ANTREAN/i).waitFor();
+  await p.waitForFunction(
+    () => document.querySelectorAll(".demo-steps li.done").length === 3,
+    null,
+    { timeout: 10000 },
+  );
+  await p.getByRole("button", { name: /Booking · ContohBooking/ }).click();
+  const booking = p.frameLocator(".demo-kasir-frame");
+  const slot = booking.locator(".slot-btn:not([disabled])").first();
+  await slot.scrollIntoViewIfNeeded();
+  await slot.click();
+  await booking.locator("#custName").fill("Budi");
+  await booking.locator("#custPhone").fill("081234567890");
+  await booking.locator("#btnSubmitBooking").evaluate((el) => el.click());
+  await booking.getByText(/KODE BOOKING LIVE/i).waitFor();
+  await p.waitForFunction(
+    () => document.querySelectorAll(".demo-steps li.done").length === 3,
+    null,
+    { timeout: 10000 },
+  );
   await p.getByRole("tab", { name: /Website Profil/ }).click();
-  await p.locator(".menu-list > button").first().click();
-  await click("Galeri");
-  await click("Kontak");
-  await p.getByText("Jl. Contoh 12").waitFor();
+  const profil = p.frameLocator(".demo-kasir-frame");
+  await profil.locator(".menu-card").first().scrollIntoViewIfNeeded();
+  await profil.locator(".menu-card").first().click();
+  await profil.locator(".modal.open").waitFor();
+  await profil.locator("#modalClose").click();
+  await profil.locator(".gallery button").first().scrollIntoViewIfNeeded();
+  await profil.locator(".gallery button").first().click();
+  await profil.locator("#modalClose").click();
+  await profil.locator("#directions").scrollIntoViewIfNeeded();
+  await profil.locator("#directions").click();
+  await p.waitForFunction(
+    () => document.querySelectorAll(".demo-steps li.done").length === 3,
+    null,
+    { timeout: 10000 },
+  );
   await noOverflow();
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:3000");
   await p.waitForTimeout(600);
