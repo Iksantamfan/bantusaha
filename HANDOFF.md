@@ -70,3 +70,11 @@ Langkah Iksan di iPhone: buka Preview baru dalam keadaan login Vercel, buka /adm
 Build bersih, PostgreSQL lokal, uji peran Preview, uji simulasi admin dan layar 320, 390, 1440 px lolos pada 51f236f. Deployment f90bd98 READY dengan target Preview. Domain bawaan bantusaha.vercel.app terdaftar otomatis pada proyek Vercel, tidak ada deployment produksi aktif. Domain pilihan tidak dipasang.
 
 Koreksi instruksi sebelumnya. Templat Invite bawaan Supabase mengirim tautan Accept invitation, tanpa kode yang diketik manual. Masuk Vercel di Safari dahulu. Buka tautan undangan di Safari yang sama. Aplikasi menyimpan jenis alur sebelum Supabase membersihkan fragmen URL, kemudian menunggu sesi sebelum menampilkan formulir kata sandi. Jangan menyimpan tautan aktivasi atau kredensial di sini.
+
+## Verifikasi admin dan pesanan, 28 Desember 2026
+
+Preview yang diuji https://bantusaha-78lfa8u4k-iksan-s-projects.vercel.app. Aktivasi akun sudah tercatat di Supabase dan login ke /admin berhasil. Tidak perlu mengulang undangan.
+
+Satu permintaan internal Website Profil dari formulir Preview tersimpan di Supabase dan tampil di dashboard. ID dan penanda cocok, harga Rp500.000, status Permintaan, pembayaran Rp0. Sesuai izin Iksan, hanya satu baris uji tersebut dihapus. Pengecekan ulang menemukan nol baris yang cocok dan dashboard menampilkan nol permintaan.
+
+Tidak ada pesan WhatsApp atau pembayaran yang dikirim. Tunggu keputusan Iksan sebelum produksi, pemasangan domain, aktivasi Midtrans, iklan atau biaya apa pun.
