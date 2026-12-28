@@ -64,3 +64,9 @@ Iksan bilang lanjut aja, menggantikan rencana serah terima ke Astra. Preview bar
 Verifikasi tanpa kredensial Iksan: build Next.js lulus, uji database lokal lulus, uji isolasi peran Preview lulus, landing lokal 200, API publik lokal mengembalikan empat paket sampai Rp2.500.000. Order live tidak dimasukkan supaya tidak meninggalkan data uji di database BantuUsaha, penyimpanan order nyata dan sesi admin nyata masih menunggu aktivasi admin Iksan. Midtrans nonaktif, tidak ada deploy produksi, domain, iklan, atau biaya.
 
 Langkah Iksan di iPhone: buka Preview baru dalam keadaan login Vercel, buka /admin?aktivasi=1, masukkan kode Invite hanya di situs itu, buat kata sandi sendiri, login admin, lalu kabari Mulyono. Jangan kirim kode atau kata sandi ke chat.
+
+## Verifikasi ulang dan aktivasi melalui tautan
+
+Build bersih, PostgreSQL lokal, uji peran Preview, uji simulasi admin dan layar 320, 390, 1440 px lolos pada 51f236f. Deployment f90bd98 READY dengan target Preview. Domain bawaan bantusaha.vercel.app terdaftar otomatis pada proyek Vercel, tidak ada deployment produksi aktif. Domain pilihan tidak dipasang.
+
+Koreksi instruksi sebelumnya. Templat Invite bawaan Supabase mengirim tautan Accept invitation, tanpa kode yang diketik manual. Masuk Vercel di Safari dahulu. Buka tautan undangan di Safari yang sama. Aplikasi menyimpan jenis alur sebelum Supabase membersihkan fragmen URL, kemudian menunggu sesi sebelum menampilkan formulir kata sandi. Jangan menyimpan tautan aktivasi atau kredensial di sini.

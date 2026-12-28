@@ -4,6 +4,17 @@ import { useState, useEffect } from "react";
 import { money, plans } from "../data";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL,
   key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Supabase may consume the fragment before React hydrates the form.
+const entry =
+  typeof window === "undefined"
+    ? null
+    : (() => {
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        return {
+          type: params.get("type"),
+          failed: params.has("error") || params.has("error_code"),
+        };
+      })();
 const client = url && key ? createClient(url, key) : null;
 async function documentPdf(r, receipt) {
   const { PDFDocument, StandardFonts } = await import("pdf-lib");
@@ -106,20 +117,35 @@ export default function Dashboard() {
   }
   useEffect(() => {
     if (!client) return;
-    const invited =
-      location.hash.includes("type=invite") ||
-      location.hash.includes("type=recovery");
-    if (invited) setupMode(true);
-    else if (new URLSearchParams(location.search).has("aktivasi"))
+    let mounted = true;
+    const invited = ["invite", "recovery"].includes(entry?.type);
+    const activation = new URLSearchParams(location.search).has("aktivasi");
+    if (entry?.failed) {
+      M(
+        "Tautan tidak berlaku atau sudah digunakan. Coba masuk jika sudah membuat kata sandi.",
+      );
+      history.replaceState(null, "", "/admin");
+    } else if (invited || activation) {
       activateMode(true);
-    else run();
+      client.auth.getSession().then(({ data }) => {
+        if (!mounted) return;
+        if (data.session) {
+          setupMode(true);
+          history.replaceState(null, "", "/admin?aktivasi=1");
+        } else if (invited)
+          M("Sesi aktivasi tidak ditemukan. Periksa tautan undangan.");
+      });
+    } else run();
     const { data } = client.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") {
         R(null);
         L(null);
       }
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      data.subscription.unsubscribe();
+    };
   }, []);
   if (!client)
     return (
@@ -185,50 +211,16 @@ export default function Dashboard() {
     );
   if (activate)
     return (
-      <form
-        className="wrap stack admin"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const input = new FormData(e.currentTarget);
-          wait(true);
-          try {
-            const { error } = await client.auth.verifyOtp({
-              type: "invite",
-              email: String(input.get("email")).trim(),
-              token: String(input.get("otp")).trim(),
-            });
-            if (error) {
-              M(
-                "Periksa email dan kode. Kode yang kedaluwarsa tidak bisa dipakai.",
-              );
-              return;
-            }
-            M("");
-            setupMode(true);
-          } finally {
-            wait(false);
-          }
-        }}
-      >
+      <main className="wrap admin stack">
         <h2>Aktivasi admin</h2>
-        <p>Masukkan kode dari undangan BantuUsaha.</p>
-        <label>
-          Email
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
-        <label>
-          Kode aktivasi
-          <input
-            name="otp"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            required
-          />
-        </label>
-        <button disabled={busy}>Verifikasi kode</button>
-        <a href="/admin">Kembali ke halaman masuk</a>
+        <p>
+          Masuk ke Vercel di browser ini, lalu buka tautan “Accept invitation”
+          dari email undangan BantuUsaha di browser yang sama. Setelah itu, buat
+          kata sandi.
+        </p>
         <div role="status">{msg}</div>
-      </form>
+        <a href="/admin">Kembali ke halaman masuk</a>
+      </main>
     );
   if (!result)
     return (
